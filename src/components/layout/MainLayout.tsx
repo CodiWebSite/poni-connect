@@ -1,4 +1,6 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
+import ChristmasDecor from '@/components/festive/ChristmasDecor';
+import { isChristmasSeason } from '@/lib/christmasSeason';
 import { useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import SocialSidebar from './SocialSidebar';
@@ -30,9 +32,15 @@ const MainLayout = ({ children, title, description }: MainLayoutProps) => {
   usePageTracking();
   useIdleLogout();
   usePushKeepAlive();
+  useEffect(() => {
+    if (!isChristmasSeason()) return;
+    document.body.classList.add('xmas');
+    return () => document.body.classList.remove('xmas');
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">
+      <ChristmasDecor />
       {!isSocial && <OnboardingTour />}
       {/* Desktop Sidebar - hidden on mobile */}
       <div className="hidden md:block">
