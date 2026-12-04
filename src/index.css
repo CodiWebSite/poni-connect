@@ -575,3 +575,27 @@ body.xmas main h2::after { content: ""; display: block; margin-top: 6px; height:
 .xmas-card::before { content: ""; position: absolute; top: -7px; left: 14px; right: 14px; height: 14px; pointer-events: none; z-index: 2;
   background: radial-gradient(circle at 12px 3px, #fff 8px, transparent 9px) 0 0 / 26px 14px repeat-x, linear-gradient(#fff, #fff) 0 0 / 100% 5px no-repeat;
   border-radius: 8px 8px 0 0; top: -2px; filter: drop-shadow(0 2px 3px hsl(210 40% 45% / .6)); }
+
+/* Crăciun – decorațiuni extra */
+.xmas-lights { position: absolute; top: 18px; left: 0; right: 0; height: 18px; display: flex; justify-content: space-around;
+  background: radial-gradient(ellipse 50% 100% at 50% 0, transparent 60%, hsl(150 30% 20% / .5) 62%, transparent 66%) 0 -6px / 60px 14px repeat-x; }
+.xmas-bulb { width: 6px; height: 10px; margin-top: 4px; border-radius: 50% 50% 45% 45%; background: hsl(var(--c));
+  box-shadow: 0 0 6px hsl(var(--c)), 0 0 14px hsl(var(--c) / .7); animation: xmas-twinkle 1.8s ease-in-out infinite alternate; }
+@keyframes xmas-twinkle { from { opacity: .45; } to { opacity: 1; } }
+.xmas-hang { position: absolute; top: 14px; width: 1px; background: hsl(43 60% 55% / .7); transform-origin: top center;
+  animation: xmas-swing 4s ease-in-out infinite alternate; }
+.xmas-hang-ball, .xmas-hang-star { position: absolute; bottom: -14px; left: -7px; width: 15px; height: 15px; }
+.xmas-hang-ball { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8 0 15%, var(--c) 45%);
+  box-shadow: 0 0 10px var(--c); }
+.xmas-hang-star { background: var(--c); clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+  filter: drop-shadow(0 0 4px var(--c)); }
+@keyframes xmas-swing { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.xmas-sleigh { position: absolute; top: 70px; left: -200px; font-size: 26px; white-space: nowrap; transform: scaleX(-1);
+  animation: xmas-sleigh 38s linear infinite; opacity: .85; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .2)); }
+@keyframes xmas-sleigh { 0%, 70% { left: -200px; top: 90px; } 100% { left: 110vw; top: 40px; } }
+.xmas-tree { position: absolute; left: 10px; bottom: 6px; font-size: 54px; line-height: 1; opacity: .9; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .25)); }
+.xmas-tree i { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); font-size: 18px; font-style: normal;
+  animation: xmas-glow 1.6s ease-in-out infinite alternate; }
+.xmas-gifts { position: absolute; left: 60px; bottom: 6px; font-size: 22px; opacity: .9; }
+@media (max-width: 640px) { .xmas-tree, .xmas-gifts, .xmas-hang { display: none; } }
+@media (prefers-reduced-motion: reduce) { .xmas-bulb, .xmas-hang, .xmas-sleigh { animation: none; } .xmas-sleigh { display: none; } }

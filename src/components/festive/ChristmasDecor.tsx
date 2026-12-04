@@ -3,6 +3,12 @@ import { isChristmasSeason } from '@/lib/christmasSeason';
 
 const BALL_COLORS = ['hsl(var(--xmas-red))', 'hsl(var(--xmas-gold))', 'hsl(var(--xmas-red))', 'hsl(var(--xmas-green-light))'];
 
+const BULB_COLORS = ['354 85% 55%', '43 95% 60%', '145 65% 45%', '205 90% 60%'];
+const HANGING = [
+  { left: 4, len: 46, color: 'hsl(var(--xmas-red))' }, { left: 14, len: 30, color: 'hsl(var(--xmas-gold))', star: true },
+  { left: 86, len: 34, color: 'hsl(var(--xmas-gold))', star: true }, { left: 95, len: 52, color: 'hsl(var(--xmas-red))' },
+];
+
 const ChristmasDecor = () => {
   const active = isChristmasSeason();
   const flakes = useMemo(
@@ -22,6 +28,19 @@ const ChristmasDecor = () => {
           </span>
         ))}
       </div>
+      <div className="xmas-lights">
+        {Array.from({ length: 34 }, (_, i) => (
+          <i key={i} className="xmas-bulb" style={{ ['--c' as string]: BULB_COLORS[i % 4], animationDelay: `${(i % 5) * 0.35}s` }} />
+        ))}
+      </div>
+      {HANGING.map((h, i) => (
+        <span key={i} className="xmas-hang" style={{ left: `${h.left}%`, height: h.len, animationDelay: `${-i * 0.9}s` }}>
+          <i className={h.star ? 'xmas-hang-star' : 'xmas-hang-ball'} style={{ ['--c' as string]: h.color }} />
+        </span>
+      ))}
+      <div className="xmas-sleigh">🛷🦌🦌</div>
+      <div className="xmas-tree">🎄<i>⭐</i></div>
+      <div className="xmas-gifts">🎁🎁</div>
       {flakes.map((f, i) => (
         <span key={i} className="xmas-flake"
           style={{ left: `${f.left}%`, width: f.size, height: f.size, animationDelay: `${f.delay}s`, animationDuration: `${f.dur}s` }} />
