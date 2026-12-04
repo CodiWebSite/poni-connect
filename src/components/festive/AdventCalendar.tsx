@@ -11,7 +11,7 @@ interface Opening { day: number; body: string; opened_at: string }
 
 const ICONS = ['🎁', '⭐', '🔔', '🕯️', '❄️', '🎄', '🍪', '🧦'];
 
-const AdventCalendar = () => {
+const AdventCalendar = ({ recipientName = '' }: { recipientName?: string }) => {
   const { user } = useAuth();
   const qc = useQueryClient();
   const state = useMemo(() => adventState(), []);
@@ -87,7 +87,12 @@ const AdventCalendar = () => {
               <span className="advent-holly advent-holly-br" aria-hidden>🌿</span>
               <DialogTitle className="advent-letter-date">{letter.day} decembrie</DialogTitle>
               <DialogDescription asChild>
-                <p className="advent-letter-body">{letter.body}</p>
+                <p className="advent-letter-body">
+                  {recipientName.trim() && (
+                    <span className="mb-3 block break-words">Pentru {recipientName.trim()}, cu drag,</span>
+                  )}
+                  {letter.body}
+                </p>
               </DialogDescription>
               <p className="advent-letter-sign">Cu drag, familia ICMPP</p>
               <span className="advent-seal" aria-hidden><Gift className="h-5 w-5" /></span>

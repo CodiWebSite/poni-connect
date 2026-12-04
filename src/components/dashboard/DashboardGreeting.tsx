@@ -24,15 +24,18 @@ const DashboardGreeting = ({ subtitle, summary, actions }: DashboardGreetingProp
   const [displayName, setDisplayName] = useState('');
 
   useEffect(() => {
+    let active = true;
+    setDisplayName('');
     if (!user) return;
     const fetch = async () => {
       const [{ data: epd }, { data: profile }] = await Promise.all([
         supabase.from('employee_personal_data').select('last_name, first_name').eq('email', user.email || '').eq('is_archived', false).maybeSingle(),
         supabase.from('profiles').select('full_name').eq('user_id', user.id).single(),
       ]);
-      setDisplayName(formatNumePrenume({ firstName: epd?.first_name, lastName: epd?.last_name, fullName: profile?.full_name }));
+      if (active) setDisplayName(formatNumePrenume({ firstName: epd?.first_name, lastName: epd?.last_name, fullName: profile?.full_name }));
     };
     fetch();
+    return () => { active = false; };
   }, [user]);
 
   const today = format(new Date(), 'd MMMM yyyy', { locale: ro });
@@ -60,7 +63,7 @@ const DashboardGreeting = ({ subtitle, summary, actions }: DashboardGreetingProp
       </div>
       {actions && <div className="shrink-0 flex items-center gap-2">{actions}</div>}
     </div>
-    <AdventCalendar />
+    <AdventCalendar recipientName={displayName} />
     </>
   );
 
