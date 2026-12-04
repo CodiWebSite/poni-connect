@@ -80,9 +80,9 @@ const AdventCalendar = ({ recipientName = '' }: { recipientName?: string }) => {
       </div>
 
       <Dialog open={!!letter} onOpenChange={o => !o && setLetter(null)}>
-        <DialogContent className="advent-dialog max-w-xl border-0 bg-transparent p-0 shadow-none">
+        <DialogContent className="advent-dialog w-[92vw] max-w-4xl border-0 bg-transparent p-0 shadow-none">
           {letter && (
-            <article className="advent-letter" key={letter.day}>
+            <article className="advent-letter mb-10" key={letter.day}>
               <span className="advent-holly advent-holly-tl" aria-hidden>🌿</span>
               <span className="advent-holly advent-holly-br" aria-hidden>🌿</span>
               <DialogTitle className="advent-letter-date">{letter.day} decembrie</DialogTitle>

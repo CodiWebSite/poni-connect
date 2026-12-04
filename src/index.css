@@ -664,20 +664,21 @@ body.xmas [class*="rounded-xl"][class*="border"][class*="bg-card"]::before {
   .advent-letter {
     @apply relative mx-auto rounded-md px-8 py-10 sm:px-12;
     color: hsl(220 55% 22%);
+    font-size: clamp(2.6rem, 3vw, 4.2rem);
     background:
-      repeating-linear-gradient(transparent 0 39px, hsl(215 40% 60% / 0.16) 39px 40px),
+      repeating-linear-gradient(transparent 0 1.5em, hsl(215 40% 60% / 0.16) 1.5em 1.55em),
       radial-gradient(ellipse at 30% 20%, hsl(45 70% 97%), hsl(40 52% 87%) 75%, hsl(34 45% 78%));
     box-shadow: 0 25px 60px -20px hsl(0 0% 0% / 0.55), inset 0 0 40px hsl(30 50% 55% / 0.25);
     border: 10px solid transparent;
     border-image: repeating-linear-gradient(45deg, hsl(var(--xmas-red)) 0 10px, hsl(0 0% 100%) 10px 20px, hsl(var(--xmas-green)) 20px 30px, hsl(0 0% 100%) 30px 40px) 10;
     animation: advent-unfold 0.6s cubic-bezier(.2,.8,.2,1) both;
   }
-  .advent-letter-date { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 2.6rem; color: hsl(var(--xmas-red)); text-align: center; }
-  .advent-letter-body {
-    font-family: 'Caveat', cursive; font-weight: 600; font-size: 2.25rem; line-height: 40px; margin-top: 1rem; color: hsl(220 55% 22%);
+  .advent-letter .advent-letter-date { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 1.3em; color: hsl(var(--xmas-red)); text-align: center; }
+  .advent-letter .advent-letter-body {
+    font-family: 'Caveat', cursive; font-weight: 600; font-size: 1em; line-height: 1.5em; margin-top: 0.6rem; color: hsl(220 55% 22%);
     animation: advent-ink 2.4s ease-out 0.3s both;
   }
-  .advent-letter-sign { font-family: 'Great Vibes', cursive; font-size: 1.85rem; text-align: right; margin-top: 1.5rem; color: hsl(220 55% 28%); }
+  .advent-letter .advent-letter-sign { font-family: 'Great Vibes', cursive; font-size: 1.05em; text-align: right; margin-top: 1.2rem; color: hsl(220 55% 28%); }
   .advent-seal {
     @apply absolute -bottom-5 left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full;
     color: hsl(42 80% 80%);
