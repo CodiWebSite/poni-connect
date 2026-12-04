@@ -571,3 +571,7 @@ body.xmas [class*="rounded-xl"][class*="border"][class*="bg-card"]::before {
 body.xmas main h2::after { content: ""; display: block; margin-top: 6px; height: 3px; max-width: 160px;
   background: repeating-linear-gradient(90deg, hsl(var(--xmas-red)) 0 12px, transparent 12px 18px); border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { .xmas-flake { display: none; } .xmas-ball { animation: none; } }
+.xmas-card { position: relative; }
+.xmas-card::before { content: ""; position: absolute; top: -7px; left: 14px; right: 14px; height: 14px; pointer-events: none; z-index: 2;
+  background: radial-gradient(circle at 12px 3px, #fff 8px, transparent 9px) 0 0 / 26px 14px repeat-x, linear-gradient(#fff, #fff) 0 0 / 100% 5px no-repeat;
+  border-radius: 8px 8px 0 0; top: -2px; filter: drop-shadow(0 2px 3px hsl(210 40% 45% / .6)); }

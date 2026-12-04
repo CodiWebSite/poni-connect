@@ -16,6 +16,8 @@ import HelpdeskContactForm from '@/components/auth/HelpdeskContactForm';
 
 import MoleculeField from '@/components/auth/MoleculeField';
 import AuthGreeting from '@/components/auth/AuthGreeting';
+import ChristmasDecor from '@/components/festive/ChristmasDecor';
+import { isChristmasSeason } from '@/lib/christmasSeason';
 import { ShieldCheck, GraduationCap, FileLock2 } from 'lucide-react';
 import { BiometricUnlockButton } from '@/components/native/BiometricUnlockButton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -325,6 +327,7 @@ const Auth = () => {
 
   return (
     <div className="min-h-dvh lg:h-dvh flex flex-col lg:flex-row bg-background overflow-x-hidden">
+      <ChristmasDecor />
       {/* Left panel — brand & trust */}
       <aside className="relative hidden lg:flex lg:w-5/12 xl:w-[38%] lg:h-dvh flex-col justify-between p-10 xl:p-14 bg-brand text-brand-foreground overflow-hidden">
 
@@ -383,7 +386,7 @@ const Auth = () => {
           <MoleculeField className="absolute inset-0 h-full w-full text-primary opacity-60" />
         </div>
 
-        <div key={shake} className={`relative my-auto w-full max-w-md animate-fade-in auth-glass ${shake ? 'auth-shake' : ''}`}>
+        <div key={shake} className={`relative my-auto w-full max-w-md animate-fade-in auth-glass ${isChristmasSeason() ? 'xmas-card' : ''} ${shake ? 'auth-shake' : ''}`}>
           {/* Mobile brand header */}
           <div className="lg:hidden mb-10 flex flex-col items-center text-center">
             <img

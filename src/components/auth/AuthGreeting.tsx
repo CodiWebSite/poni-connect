@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isChristmasSeason } from '@/lib/christmasSeason';
 
 const TZ = 'Europe/Bucharest';
 
@@ -23,6 +24,11 @@ const AuthGreeting = () => {
       <h2 className="mt-4 font-display text-3xl font-bold tracking-tight">
         {greetingForHour(hour)}<span className="text-primary">.</span>
       </h2>
+      {isChristmasSeason() && (
+        <p className="mt-2 text-sm font-semibold" style={{ color: 'hsl(var(--xmas-red))' }}>
+          🎄 Sărbători fericite și un An Nou cu realizări!
+        </p>
+      )}
       <p className="mt-1.5 text-muted-foreground">Autentifică-te pentru a accesa platforma.</p>
     </div>
   );
