@@ -204,7 +204,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *:not(.xmas-flake), *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -570,7 +570,7 @@ body.xmas [class*="rounded-xl"][class*="border"][class*="bg-card"]::before {
 .dark body.xmas [class*="rounded-xl"][class*="border"][class*="bg-card"]::before, body.xmas.dark [class*="rounded-xl"][class*="border"][class*="bg-card"]::before { opacity: .8; }
 body.xmas main h2::after { content: ""; display: block; margin-top: 6px; height: 3px; max-width: 160px;
   background: repeating-linear-gradient(90deg, hsl(var(--xmas-red)) 0 12px, transparent 12px 18px); border-radius: 2px; }
-@media (prefers-reduced-motion: reduce) { .xmas-flake { display: none; } .xmas-ball { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .xmas-ball { animation: none; } }
 .xmas-card { position: relative; }
 
 /* Crăciun – decorațiuni extra */
@@ -587,15 +587,15 @@ body.xmas main h2::after { content: ""; display: block; margin-top: 6px; height:
 .xmas-hang-star { background: var(--c); clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
   filter: drop-shadow(0 0 4px var(--c)); }
 @keyframes xmas-swing { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
-.xmas-sleigh { position: absolute; top: 70px; left: -200px; font-size: 26px; white-space: nowrap; transform: scaleX(-1);
+.xmas-sleigh { position: absolute; top: 70px; left: -200px; font-size: 26px; white-space: nowrap;
   animation: xmas-sleigh 38s linear infinite; opacity: .85; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .2)); }
-@keyframes xmas-sleigh { 0%, 70% { left: -200px; top: 90px; } 100% { left: 110vw; top: 40px; } }
-.xmas-tree { position: absolute; left: 10px; bottom: 6px; font-size: 54px; line-height: 1; opacity: .9; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .25)); }
+@keyframes xmas-sleigh { 0%, 70% { left: 110vw; top: 90px; } 100% { left: -220px; top: 40px; } }
+.xmas-tree { position: absolute; right: 16px; bottom: 6px; font-size: 54px; line-height: 1; opacity: .9; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .25)); }
 .xmas-tree i { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); font-size: 18px; font-style: normal;
   animation: xmas-glow 1.6s ease-in-out infinite alternate; }
-.xmas-gifts { position: absolute; left: 60px; bottom: 6px; font-size: 22px; opacity: .9; }
+.xmas-gifts { position: absolute; right: 66px; bottom: 6px; font-size: 22px; opacity: .9; }
 @media (max-width: 640px) { .xmas-tree, .xmas-gifts, .xmas-hang { display: none; } }
-@media (prefers-reduced-motion: reduce) { .xmas-bulb, .xmas-hang, .xmas-sleigh { animation: none; } .xmas-sleigh { display: none; } }
+@media (prefers-reduced-motion: reduce) { .xmas-bulb, .xmas-hang, .xmas-sleigh { animation: none; }  }
 
 /* Zăpadă vizibilă pe fundal deschis */
 .xmas-flake { background: radial-gradient(circle, #fff 0 45%, hsl(205 80% 85%) 70%); opacity: .95;

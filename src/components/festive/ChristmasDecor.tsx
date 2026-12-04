@@ -38,7 +38,7 @@ const ChristmasDecor = () => {
           <i className={h.star ? 'xmas-hang-star' : 'xmas-hang-ball'} style={{ ['--c' as string]: h.color }} />
         </span>
       ))}
-      <div className="xmas-sleigh">🛷🦌🦌</div>
+      <div className="xmas-sleigh">🦌🦌🛷🎅</div>
       <div className="xmas-tree">🎄<i>⭐</i></div>
       <div className="xmas-gifts">🎁🎁</div>
       <div className="xmas-drift" />
