@@ -572,9 +572,6 @@ body.xmas main h2::after { content: ""; display: block; margin-top: 6px; height:
   background: repeating-linear-gradient(90deg, hsl(var(--xmas-red)) 0 12px, transparent 12px 18px); border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { .xmas-flake { display: none; } .xmas-ball { animation: none; } }
 .xmas-card { position: relative; }
-.xmas-card::before { content: ""; position: absolute; top: -7px; left: 14px; right: 14px; height: 14px; pointer-events: none; z-index: 2;
-  background: radial-gradient(circle at 12px 3px, #fff 8px, transparent 9px) 0 0 / 26px 14px repeat-x, linear-gradient(#fff, #fff) 0 0 / 100% 5px no-repeat;
-  border-radius: 8px 8px 0 0; top: -2px; filter: drop-shadow(0 2px 3px hsl(210 40% 45% / .6)); }
 
 /* Crăciun – decorațiuni extra */
 .xmas-lights { position: absolute; top: 18px; left: 0; right: 0; height: 18px; display: flex; justify-content: space-around;
@@ -610,3 +607,23 @@ body.xmas main h2::after { content: ""; display: block; margin-top: 6px; height:
   background: radial-gradient(ellipse 40px 16px at 20px 100%, #fff 60%, transparent 62%) 0 0 / 70px 22px repeat-x,
     radial-gradient(ellipse 30px 12px at 15px 100%, hsl(205 60% 93%) 60%, transparent 62%) 35px 4px / 60px 22px repeat-x;
   filter: drop-shadow(0 -2px 3px hsl(210 50% 60% / .35)); }
+
+/* Zăpadă ca în model: capace groase cu țurțuri + fundal înzăpezit */
+:root { --xmas-cap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22' viewBox='0 0 120 22'%3E%3Cpath d='M0 0h120v8c-6 0-7 5-12 5s-5-3-10-3-4 9-9 9-4-7-9-7-6 4-12 4-5-6-11-6-5 10-10 10-4-8-9-8-6 3-11 3-5-5-10-5-5 4-10 4-3-1-7-1z' fill='%23fff'/%3E%3C/svg%3E"); }
+body.xmas [class*="rounded-xl"][class*="border"][class*="bg-card"]::before {
+  top: -6px; left: -2px; right: -2px; height: 22px; border-radius: 14px 14px 0 0;
+  background: var(--xmas-cap) 0 0 / 120px 22px repeat-x;
+  filter: drop-shadow(0 2px 2px hsl(212 45% 55% / .35)); }
+body.xmas, body.xmas .bg-background {
+  background-color: hsl(220 45% 96%);
+  background-image: radial-gradient(circle, hsl(0 0% 100%) 1.5px, transparent 2px), radial-gradient(circle, hsl(0 0% 100% / .8) 1px, transparent 1.5px),
+    linear-gradient(180deg, hsl(225 50% 95%), hsl(260 35% 94%));
+  background-size: 46px 46px, 29px 29px, 100% 100%; background-position: 0 0, 13px 17px, 0 0; background-attachment: fixed; }
+.dark body.xmas, body.xmas.dark, .dark body.xmas .bg-background { background-color: hsl(var(--background)); background-image: radial-gradient(circle, hsl(0 0% 100% / .12) 1.5px, transparent 2px); background-size: 46px 46px; }
+body.xmas [class*="rounded-xl"][class*="border"][class*="bg-card"]::before {
+  top: -12px; height: 24px; background-size: 120px 24px;
+  filter: drop-shadow(0 2px 1px hsl(212 60% 55% / .7)) drop-shadow(0 4px 4px hsl(212 50% 50% / .3)); }
+.xmas-card::after { content: ""; position: absolute; top: -12px; left: 10px; right: 10px; height: 24px; pointer-events: none; z-index: 3;
+  background: var(--xmas-cap) 0 0 / 120px 24px repeat-x; border-radius: 14px 14px 0 0;
+  filter: drop-shadow(0 2px 1px hsl(212 60% 55% / .7)) drop-shadow(0 4px 4px hsl(212 50% 50% / .3)); }
+.xmas-card { background: hsl(var(--card) / .82); }
