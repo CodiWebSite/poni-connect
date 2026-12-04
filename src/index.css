@@ -599,3 +599,14 @@ body.xmas main h2::after { content: ""; display: block; margin-top: 6px; height:
 .xmas-gifts { position: absolute; left: 60px; bottom: 6px; font-size: 22px; opacity: .9; }
 @media (max-width: 640px) { .xmas-tree, .xmas-gifts, .xmas-hang { display: none; } }
 @media (prefers-reduced-motion: reduce) { .xmas-bulb, .xmas-hang, .xmas-sleigh { animation: none; } .xmas-sleigh { display: none; } }
+
+/* Zăpadă vizibilă pe fundal deschis */
+.xmas-flake { background: radial-gradient(circle, #fff 0 45%, hsl(205 80% 85%) 70%); opacity: .95;
+  box-shadow: 0 0 3px hsl(210 60% 55% / .9), 0 0 8px hsl(205 80% 75% / .7); }
+.xmas-flake-glyph { background: none; box-shadow: none; width: auto !important; height: auto !important; line-height: 1;
+  color: hsl(205 85% 72%); text-shadow: 0 0 2px hsl(212 70% 45% / .9), 0 0 8px #fff; }
+.dark .xmas-flake { opacity: .8; }
+.xmas-drift { position: absolute; left: 0; right: 0; bottom: -4px; height: 22px; opacity: .95;
+  background: radial-gradient(ellipse 40px 16px at 20px 100%, #fff 60%, transparent 62%) 0 0 / 70px 22px repeat-x,
+    radial-gradient(ellipse 30px 12px at 15px 100%, hsl(205 60% 93%) 60%, transparent 62%) 35px 4px / 60px 22px repeat-x;
+  filter: drop-shadow(0 -2px 3px hsl(210 50% 60% / .35)); }

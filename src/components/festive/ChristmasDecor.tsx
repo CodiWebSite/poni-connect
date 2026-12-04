@@ -12,8 +12,8 @@ const HANGING = [
 const ChristmasDecor = () => {
   const active = isChristmasSeason();
   const flakes = useMemo(
-    () => Array.from({ length: 22 }, (_, i) => ({
-      left: (i * 37) % 100, delay: -(i * 1.7) % 14, dur: 11 + (i % 6) * 2, size: 3 + (i % 4),
+    () => Array.from({ length: 42 }, (_, i) => ({
+      left: (i * 37) % 100, delay: -(i * 1.7) % 14, dur: 11 + (i % 6) * 2, size: 4 + (i % 5) * 2, glyph: i % 3 === 0,
     })),
     []
   );
@@ -41,9 +41,10 @@ const ChristmasDecor = () => {
       <div className="xmas-sleigh">🛷🦌🦌</div>
       <div className="xmas-tree">🎄<i>⭐</i></div>
       <div className="xmas-gifts">🎁🎁</div>
+      <div className="xmas-drift" />
       {flakes.map((f, i) => (
-        <span key={i} className="xmas-flake"
-          style={{ left: `${f.left}%`, width: f.size, height: f.size, animationDelay: `${f.delay}s`, animationDuration: `${f.dur}s` }} />
+        <span key={i} className={f.glyph ? 'xmas-flake xmas-flake-glyph' : 'xmas-flake'}
+          style={{ left: `${(i * 61.8 + 3) % 100}%`, width: f.size, height: f.size, fontSize: f.size * 2.2, animationDelay: `${f.delay}s`, animationDuration: `${f.dur}s` }}>{f.glyph ? "❄" : null}</span>
       ))}
     </div>
   );
