@@ -109,6 +109,61 @@ export type Database = {
           },
         ]
       }
+      advent_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: number
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: number
+        }
+        Relationships: []
+      }
+      advent_openings: {
+        Row: {
+          day: number
+          id: string
+          message_id: number
+          opened_at: string
+          user_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: number
+          id?: string
+          message_id: number
+          opened_at?: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          day?: number
+          id?: string
+          message_id?: number
+          opened_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "advent_openings_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "advent_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       analytics_events: {
         Row: {
           action: string | null
@@ -5887,6 +5942,14 @@ export type Database = {
           _type?: string
         }
         Returns: undefined
+      }
+      open_advent_day: {
+        Args: { _day: number }
+        Returns: {
+          advent_day: number
+          message: string
+          opened_on: string
+        }[]
       }
       open_leave_year: {
         Args: { _force?: boolean; _year: number }

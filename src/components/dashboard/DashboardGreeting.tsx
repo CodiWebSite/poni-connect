@@ -1,3 +1,4 @@
+import AdventCalendar from '@/components/festive/AdventCalendar';
 import { ReactNode, useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -37,6 +38,7 @@ const DashboardGreeting = ({ subtitle, summary, actions }: DashboardGreetingProp
   const today = format(new Date(), 'd MMMM yyyy', { locale: ro });
 
   return (
+    <>
     <div className="animate-fade-in flex items-start gap-3 sm:gap-4">
       <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
       <span
@@ -58,6 +60,8 @@ const DashboardGreeting = ({ subtitle, summary, actions }: DashboardGreetingProp
       </div>
       {actions && <div className="shrink-0 flex items-center gap-2">{actions}</div>}
     </div>
+    <AdventCalendar />
+    </>
   );
 
 };

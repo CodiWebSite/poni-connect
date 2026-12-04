@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Great+Vibes&family=Space+Grotesk:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -627,3 +627,70 @@ body.xmas [class*="rounded-xl"][class*="border"][class*="bg-card"]::before {
   background: var(--xmas-cap) 0 0 / 120px 24px repeat-x; border-radius: 14px 14px 0 0;
   filter: drop-shadow(0 2px 1px hsl(212 60% 55% / .7)) drop-shadow(0 4px 4px hsl(212 50% 50% / .3)); }
 .xmas-card { background: hsl(var(--card) / .82); }
+
+/* ── Calendar de Advent ─────────────────────────────── */
+@layer components {
+  .advent-board {
+    @apply relative overflow-hidden rounded-2xl p-4 sm:p-5;
+    background:
+      radial-gradient(circle at 15% 20%, hsl(var(--xmas-gold) / 0.18), transparent 40%),
+      linear-gradient(135deg, hsl(var(--xmas-green)), hsl(var(--xmas-green) / 0.85) 55%, hsl(var(--xmas-red) / 0.9));
+    box-shadow: 0 14px 34px -16px hsl(var(--xmas-green) / 0.7);
+  }
+  .advent-head { @apply mb-3 flex flex-wrap items-baseline justify-between gap-2; }
+  .advent-title { font-family: 'Great Vibes', cursive; font-size: 2rem; line-height: 1; color: hsl(0 0% 100%); text-shadow: 0 2px 8px hsl(0 0% 0% / 0.3); }
+  .advent-sub { font-family: 'Caveat', cursive; font-size: 1.1rem; color: hsl(0 0% 100% / 0.85); }
+  .advent-grid { @apply grid grid-cols-6 gap-2 sm:grid-cols-8 lg:grid-cols-12; }
+  .advent-door { perspective: 500px; aspect-ratio: 1; }
+  .advent-door-inner {
+    @apply relative flex h-full w-full flex-col items-center justify-center rounded-xl transition-transform duration-500;
+    background: linear-gradient(160deg, hsl(42 60% 96%), hsl(38 45% 86%));
+    border: 1.5px dashed hsl(var(--xmas-gold) / 0.9);
+    box-shadow: inset 0 0 0 3px hsl(42 60% 96%), 0 4px 10px -4px hsl(0 0% 0% / 0.35);
+    transform-origin: left center;
+  }
+  .advent-door:hover .advent-door-inner { transform: rotateY(-14deg); }
+  .advent-door.is-opening .advent-door-inner { transform: rotateY(-75deg); }
+  .advent-num { font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.5rem; line-height: 1; color: hsl(var(--xmas-red)); }
+  .advent-icon { @apply mt-0.5 text-sm; }
+  .advent-door.is-open .advent-door-inner { background: linear-gradient(160deg, hsl(var(--xmas-gold) / 0.35), hsl(42 60% 92%)); }
+  .advent-door.is-open .advent-icon { color: hsl(var(--xmas-green)); }
+  .advent-door.is-locked .advent-door-inner { opacity: 0.55; filter: saturate(0.6); }
+  .advent-door.is-locked:hover .advent-door-inner { transform: none; }
+  .advent-door.is-locked .advent-icon { color: hsl(var(--muted-foreground)); }
+  .advent-door.is-today .advent-door-inner { animation: advent-pulse 2.2s ease-in-out infinite; border-style: solid; }
+  .advent-door.is-eve .advent-door-inner { border-color: hsl(var(--xmas-red)); }
+
+  .advent-letter {
+    @apply relative mx-auto rounded-md px-8 py-10 sm:px-12;
+    color: hsl(220 55% 22%);
+    background:
+      repeating-linear-gradient(transparent 0 33px, hsl(215 40% 60% / 0.16) 33px 34px),
+      radial-gradient(ellipse at 30% 20%, hsl(45 70% 97%), hsl(40 52% 87%) 75%, hsl(34 45% 78%));
+    box-shadow: 0 25px 60px -20px hsl(0 0% 0% / 0.55), inset 0 0 40px hsl(30 50% 55% / 0.25);
+    border: 10px solid transparent;
+    border-image: repeating-linear-gradient(45deg, hsl(var(--xmas-red)) 0 10px, hsl(0 0% 100%) 10px 20px, hsl(var(--xmas-green)) 20px 30px, hsl(0 0% 100%) 30px 40px) 10;
+    animation: advent-unfold 0.6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .advent-letter-date { font-family: 'Great Vibes', cursive; font-weight: 400; font-size: 2.2rem; color: hsl(var(--xmas-red)); text-align: center; }
+  .advent-letter-body {
+    font-family: 'Caveat', cursive; font-weight: 500; font-size: 1.7rem; line-height: 34px; margin-top: 1rem; color: hsl(220 55% 22%);
+    animation: advent-ink 2.4s ease-out 0.3s both;
+  }
+  .advent-letter-sign { font-family: 'Great Vibes', cursive; font-size: 1.5rem; text-align: right; margin-top: 1.5rem; color: hsl(220 55% 28%); }
+  .advent-seal {
+    @apply absolute -bottom-5 left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full;
+    color: hsl(42 80% 80%);
+    background: radial-gradient(circle at 35% 30%, hsl(355 70% 55%), hsl(var(--xmas-red)) 60%, hsl(355 70% 28%));
+    box-shadow: 0 4px 10px hsl(0 0% 0% / 0.35), inset 0 -2px 4px hsl(0 0% 0% / 0.3);
+  }
+  .advent-holly { @apply absolute text-2xl; }
+  .advent-holly-tl { top: 6px; left: 8px; transform: rotate(-30deg); }
+  .advent-holly-br { bottom: 6px; right: 8px; transform: rotate(150deg); }
+}
+@keyframes advent-pulse { 0%,100% { box-shadow: inset 0 0 0 3px hsl(42 60% 96%), 0 0 0 0 hsl(var(--xmas-gold) / 0.7); } 50% { box-shadow: inset 0 0 0 3px hsl(42 60% 96%), 0 0 0 6px hsl(var(--xmas-gold) / 0); } }
+@keyframes advent-unfold { from { opacity: 0; transform: translateY(20px) rotateX(25deg) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes advent-ink { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .advent-door.is-today .advent-door-inner, .advent-letter-body { animation: none; }
+}

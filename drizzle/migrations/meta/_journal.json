@@ -232,6 +232,13 @@
       "when": 1796370408421,
       "tag": "0032_replacement_check_skip_status_only_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796373067781,
+      "tag": "0033_advent_calendar",
+      "breakpoints": true
     }
   ]
 }
