@@ -16,6 +16,7 @@ import OnboardingTour from '@/components/onboarding/OnboardingTour';
 import SecurityPanel from '@/components/settings/SecurityPanel';
 import { BiometricSettings } from '@/components/native/BiometricSettings';
 import PushNotificationsPanel from '@/components/settings/PushNotificationsPanel';
+import { ensurePasswordMfa, PasswordMfaRequired, verifyCurrentPassword, getPasswordResetError } from '@/utils/passwordSecurity';
 
 interface Profile {
   full_name: string;
@@ -74,6 +75,8 @@ const Settings = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordData, setPasswordData] = useState({ current: '', newPass: '', confirm: '' });
+  const [passwordMfaRequired, setPasswordMfaRequired] = useState(false);
+  const [passwordMfaCode, setPasswordMfaCode] = useState('');
   const [profile, setProfile] = useState<Profile>({
     full_name: '',
     department: '',
@@ -134,7 +137,7 @@ const Settings = () => {
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user?.email) return;
 
     if (passwordData.newPass !== passwordData.confirm) {
       toast.error('Parolele noi nu coincid');
@@ -147,34 +150,22 @@ const Settings = () => {
 
     setPasswordLoading(true);
 
-    // Verify current password by trying to sign in
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: user.email!,
-      password: passwordData.current,
-    });
-
-    if (signInError) {
-      toast.error('Parola actuală este incorectă');
-      setPasswordLoading(false);
-      return;
-    }
-
-    // Update to new password
-    const { error } = await supabase.auth.updateUser({ password: passwordData.newPass });
-
-    if (error) {
-      toast.error('Eroare la schimbarea parolei. Încercați din nou.');
-    } else {
+    try {
+      await verifyCurrentPassword(user.email, passwordData.current);
+      await ensurePasswordMfa(passwordMfaCode);
+      const { error } = await supabase.auth.updateUser({ password: passwordData.newPass });
+      if (error) { toast.error(getPasswordResetError(error.message)); return; }
       toast.success('Parola a fost schimbată cu succes!');
       setPasswordData({ current: '', newPass: '', confirm: '' });
-      
-      // Log security event
+      setPasswordMfaCode('');
+      setPasswordMfaRequired(false);
       supabase.functions.invoke('log-auth-event', {
         body: { event_type: 'password_change', details: { action: 'Parolă schimbată de utilizator' } },
       }).catch(() => {});
-    }
-
-    setPasswordLoading(false);
+    } catch (error) {
+      if (error instanceof PasswordMfaRequired) setPasswordMfaRequired(true);
+      toast.error(error instanceof Error ? error.message : 'Verificarea nu este disponibilă. Încearcă din nou.');
+    } finally { setPasswordLoading(false); }
   };
 
   return (
@@ -276,6 +267,7 @@ const Settings = () => {
           </CardHeader>
           <CardContent>
             <form onSubmit={handlePasswordChange} className="space-y-4">
+              {passwordMfaRequired && <div className="space-y-2"><Label htmlFor="password-mfa">Cod de autentificare</Label><Input id="password-mfa" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={passwordMfaCode} onChange={(event) => setPasswordMfaCode(event.target.value.replace(/\D/g, ''))} required /></div>}
               <div className="space-y-2">
                 <Label htmlFor="current-password">Parola actuală</Label>
                 <div className="relative">

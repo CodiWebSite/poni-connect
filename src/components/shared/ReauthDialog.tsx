@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Loader2, ShieldAlert } from 'lucide-react';
+import { verifyCurrentPassword } from '@/utils/passwordSecurity';
 
 interface ReauthDialogProps {
   open: boolean;
@@ -44,21 +45,13 @@ export default function ReauthDialog({
         return;
       }
 
-      const { error } = await supabase.auth.signInWithPassword({
-        email: user.email,
-        password,
-      });
-
-      if (error) {
-        toast.error('Parola este incorectă');
-        return;
-      }
+      await verifyCurrentPassword(user.email, password);
 
       setPassword('');
       onOpenChange(false);
       onSuccess();
-    } catch {
-      toast.error('Eroare la verificare');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Eroare la verificare');
     } finally {
       setLoading(false);
     }

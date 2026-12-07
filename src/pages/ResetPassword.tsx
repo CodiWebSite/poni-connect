@@ -7,26 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { toast } from 'sonner';
 import { Lock, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { ensurePasswordMfa, PasswordMfaRequired, getPasswordResetError } from '@/utils/passwordSecurity';
 
 const MIN_PASSWORD_LENGTH = 10;
-
-const getPasswordResetError = (message: string) => {
-  const normalizedMessage = message.toLowerCase();
-
-  if (normalizedMessage.includes('weak') || normalizedMessage.includes('easy to guess')) {
-    return 'Această parolă este cunoscută ca fiind compromisă sau prea ușor de ghicit. Alege o parolă unică, de minimum 10 caractere, pe care nu ai mai folosit-o.';
-  }
-
-  if (normalizedMessage.includes('same password')) {
-    return 'Parola nouă trebuie să fie diferită de parola folosită anterior.';
-  }
-
-  if (normalizedMessage.includes('expired') || normalizedMessage.includes('session')) {
-    return 'Linkul de resetare a expirat. Solicită un email nou de resetare.';
-  }
-
-  return 'Parola nu a putut fi schimbată. Solicită un link nou de resetare și încearcă din nou.';
-};
 
 const PasswordInput = ({
   id,
@@ -72,6 +55,8 @@ const ResetPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaCode, setMfaCode] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -100,17 +85,22 @@ const ResetPassword = () => {
 
     setIsLoading(true);
 
-    const { error } = await supabase.auth.updateUser({ password });
-
-    if (error) {
-      toast.error(getPasswordResetError(error.message), { duration: 9000 });
-    } else {
-      setIsSuccess(true);
-      toast.success('Parola a fost schimbată cu succes!');
-      setTimeout(() => navigate('/'), 2000);
-    }
-
-    setIsLoading(false);
+    try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) { toast.error('Deschide linkul de resetare primit pe email.'); return; }
+      await ensurePasswordMfa(mfaCode);
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) toast.error(getPasswordResetError(error.message), { duration: 9000 });
+      else {
+        setIsSuccess(true);
+        setMfaCode('');
+        toast.success('Parola a fost schimbată cu succes!');
+        setTimeout(() => navigate('/'), 2000);
+      }
+    } catch (error) {
+      if (error instanceof PasswordMfaRequired) setMfaRequired(true);
+      toast.error(error instanceof Error ? error.message : 'Verificarea nu este disponibilă. Încearcă din nou.');
+    } finally { setIsLoading(false); }
   };
 
   return (
@@ -146,6 +136,7 @@ const ResetPassword = () => {
             </div>
           ) : (
             <form onSubmit={handleReset} className="space-y-4">
+              {mfaRequired && <div className="space-y-2"><Label htmlFor="reset-mfa">Cod din aplicația de autentificare</Label><Input id="reset-mfa" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, ''))} required autoFocus /></div>}
               <div className="space-y-2">
                 <Label htmlFor="new-password">Parolă nouă</Label>
                 <PasswordInput

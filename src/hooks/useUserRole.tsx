@@ -15,6 +15,7 @@ export function useUserRole() {
   useEffect(() => {
     if (!user) {
       setRealRole(null);
+      setAllRoles([]);
       setLoading(false);
       return;
     }
@@ -55,7 +56,16 @@ export function useUserRole() {
       setLoading(false);
     };
 
-    fetchRole();
+    const refreshVisible = () => { if (document.visibilityState === 'visible') void fetchRole(); };
+    void fetchRole();
+    window.addEventListener('focus', refreshVisible);
+    window.addEventListener('icmpp-roles-updated', refreshVisible);
+    document.addEventListener('visibilitychange', refreshVisible);
+    return () => {
+      window.removeEventListener('focus', refreshVisible);
+      window.removeEventListener('icmpp-roles-updated', refreshVisible);
+      document.removeEventListener('visibilitychange', refreshVisible);
+    };
   }, [user]);
 
   // Effective role: impersonated if active, otherwise real

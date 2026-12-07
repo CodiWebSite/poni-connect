@@ -15,6 +15,7 @@ import { ImpersonationProvider } from "@/contexts/ImpersonationContext";
 import { useChatNotifications } from "@/hooks/useChatNotifications";
 import ImpersonationBanner from "@/components/admin/ImpersonationBanner";
 import { supabase } from "@/integrations/supabase/client";
+import { isDoctoralPublicAuthPath } from '@/utils/doctoralRouting';
 
 import IrisButton from "@/components/iris/IrisButton";
 import DbHealthOverlay from "@/components/system/DbHealthOverlay";
@@ -277,7 +278,9 @@ function DoctoralAccessGuard({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const { role, loading: roleLoading } = useUserRole();
   const location = useLocation();
-  if (!user || authLoading || roleLoading) return <>{children}</>;
+  if (isDoctoralPublicAuthPath(location.pathname)) return <>{children}</>;
+  if (authLoading || roleLoading) return <RouteFallback />;
+  if (!user) return <>{children}</>;
   if (role === 'doctorand_pending' && location.pathname !== '/doctoral/pending' && location.pathname !== '/auth') return <Navigate to="/doctoral/pending" replace />;
   const allowed = ['/doctoral', '/chat', '/announcements', '/my-profile', '/settings'];
   if (role === 'doctorand' && !allowed.some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`))) return <Navigate to="/doctoral" replace />;

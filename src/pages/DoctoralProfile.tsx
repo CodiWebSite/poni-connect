@@ -74,7 +74,7 @@ const DoctoralProfile = () => {
   const savePhone = async () => {
     if (!profile) return;
     setSavingPhone(true);
-    const { error } = await supabase.from('doctoral_profiles').update({ phone: phoneValue.trim() || null }).eq('id', profile.id);
+    const { error } = await supabase.from('doctoral_profiles').update({ phone: phoneValue.trim() || null }).eq('id', profile.id).select('id').single();
     if (error) toast.error('Numărul de telefon nu a putut fi salvat');
     else {
       toast.success('Telefon actualizat');
@@ -165,20 +165,20 @@ const DoctoralProfile = () => {
                       <Phone className="h-4 w-4" />
                       {editingPhone ? (
                         <span className="flex items-center gap-1">
-                          <Input value={phoneValue} onChange={(e) => setPhoneValue(e.target.value)} className="h-8 w-44" placeholder="07xx xxx xxx" />
-                          <Button size="icon" variant="ghost" className="h-8 w-8" onClick={savePhone} disabled={savingPhone}>
+                          <Input aria-label="Telefon doctorand" type="tel" value={phoneValue} onChange={(e) => setPhoneValue(e.target.value)} className="h-8 w-44" placeholder="07xx xxx xxx" />
+                          <Button aria-label="Salvează telefonul" size="icon" variant="ghost" className="h-8 w-8" onClick={savePhone} disabled={savingPhone}>
                             {savingPhone ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                           </Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setEditingPhone(false); setPhoneValue(profile.phone || ''); }}>
+                          <Button aria-label="Renunță la modificarea telefonului" size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setEditingPhone(false); setPhoneValue(profile.phone || ''); }}>
                             <X className="h-4 w-4" />
                           </Button>
                         </span>
                       ) : (
                         <span className="flex items-center gap-1">
                           {profile.phone || 'Necompletat'}
-                          <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingPhone(true)}>
+                          {profile.status === 'active' && <Button aria-label="Modifică telefonul" size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingPhone(true)}>
                             <Pencil className="h-3 w-3" />
-                          </Button>
+                          </Button>}
                         </span>
                       )}
                     </span>

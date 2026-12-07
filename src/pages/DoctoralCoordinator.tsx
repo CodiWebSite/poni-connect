@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { doctoralFileError } from '@/utils/doctoralDocuments';
 
 type Student = {
   id: string;
@@ -186,7 +187,7 @@ const DoctoralCoordinator = () => {
 
   const addNote = async (visibility: 'shared' | 'private') => {
     if (!selected || !user || !noteBody.trim()) { toast.error('Scrie mesajul'); return; }
-    const { error } = await supabase.from('doctoral_notes').insert({ doctoral_profile_id: selected.id, author_id: user.id, body: noteBody.trim(), visibility });
+    const { error } = await supabase.from('doctoral_notes').insert({ doctoral_profile_id: selected.id, author_id: user.id, body: noteBody.trim(), visibility: visibility === 'private' ? 'management' : 'shared' });
     if (error) { toast.error('Nota nu a putut fi salvată'); return; }
     toast.success(visibility === 'shared' ? 'Feedback trimis doctorandului' : 'Notă privată salvată');
     if (visibility === 'shared') await notifyStudent('Feedback de la conducător', noteBody.trim().slice(0, 160), 'info');
@@ -220,7 +221,8 @@ const DoctoralCoordinator = () => {
 
   const uploadDocument = async (file: File) => {
     if (!selected || !user) return;
-    if (file.size > 20 * 1024 * 1024) { toast.error('Fișierul depășește 20 MB'); return; }
+    const fileError = doctoralFileError(file);
+    if (fileError) { toast.error(fileError); return; }
     setUploading(true);
     const safeName = file.name.replace(/[^\w.\-]+/g, '_');
     const path = `${selected.id}/${Date.now()}_${safeName}`;
@@ -262,9 +264,10 @@ const DoctoralCoordinator = () => {
     if (!selected) return;
     const labels: Record<string, string> = { active: 'activ', suspended: 'suspendat', completed: 'finalizat' };
     if (!window.confirm(`Marchezi parcursul lui ${selected.full_name} ca ${labels[status] || status}?`)) return;
-    const { error } = await supabase.from('doctoral_profiles').update({ status }).eq('id', selected.id);
+    const { error } = await supabase.from('doctoral_profiles').update({ status }).eq('id', selected.id).select('id').single();
     if (error) { toast.error('Statusul nu a putut fi schimbat'); return; }
     toast.success('Status actualizat');
+    window.dispatchEvent(new Event('icmpp-roles-updated'));
     await notifyStudent('Statusul parcursului doctoral a fost actualizat', `Parcursul tău este acum: ${labels[status] || status}.`, status === 'completed' ? 'success' : 'info');
     await loadStudents();
   };

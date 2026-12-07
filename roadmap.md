@@ -1,6 +1,10 @@
 # Roadmap intranet ICMPP
 
 ## În lucru
+- [x] Stabilizare doctoranzi: statut și acces sincronizate, profil și documente private, comunitate protejată
+- [x] Parole: păstrarea 2FA la verificarea parolei și confirmare 2FA la resetare — schimbare și resetare AAL1 cu TOTP verificate în cont temporar
+- [x] Verificare doctoranzi: telefon, document privat, note, suspendare, telefon mobil; 21 teste locale și 8 teste acces real trecute
+- [ ] Validare finală înscriere → confirmare e-mail → aprobare → e-mail de bun venit: necesită un cont de probă cu adresă instituțională și confirmarea primirii mesajelor; conturile temporare folosesc example.com și nu pot trece aprobarea instituțională
 - [x] Sunet radio pe Samsung TV: ambele variante pornesc pe adresa publicată, comandă vizibilă până la redare și 11 teste trecute; TV necesită deschiderea adresei cu versiune nouă după publicare
 - [x] Înlocuitori concedii: blocare la concedii suprapuse aprobate sau în așteptare, în interfață și la salvare
 - [x] Delegări aprobări: e-mailuri la desemnare, cerere nouă, transfer și dezactivare

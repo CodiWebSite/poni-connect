@@ -239,6 +239,27 @@
       "when": 1796373067781,
       "tag": "0033_advent_calendar",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796631300608,
+      "tag": "0034_doctoral_launch_access_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796631544091,
+      "tag": "0035_doctoral_document_submission_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796631715400,
+      "tag": "0036_doctoral_private_note_author_access",
+      "breakpoints": true
     }
   ]
 }
