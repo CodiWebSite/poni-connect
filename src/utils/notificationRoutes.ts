@@ -46,6 +46,8 @@ export function getNotificationRoute(notification: NotificationRouteInput): stri
       return id ? `/doctoral?item=${id}` : '/doctoral';
     case 'doctoral_application':
       return '/admin?tab=users&subtab=doctoranzi';
+    case 'doctoral_approval':
+      return id ? `/doctoral/coordonator?profile=${encodeURIComponent(id)}` : '/doctoral/coordonator';
     default:
       return '/';
   }

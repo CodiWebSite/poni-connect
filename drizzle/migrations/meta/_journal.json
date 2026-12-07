@@ -260,6 +260,13 @@
       "when": 1796631715400,
       "tag": "0036_doctoral_private_note_author_access",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796632219301,
+      "tag": "0037_notify_doctoral_coordinator_approval",
+      "breakpoints": true
     }
   ]
 }

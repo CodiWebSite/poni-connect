@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { ro } from 'date-fns/locale';
 import { BookOpenCheck, CalendarClock, Check, Download, GraduationCap, MessageSquareText, Pencil, Plus, RotateCcw, Search, Trash2, Upload, Users, X } from 'lucide-react';
@@ -43,6 +43,8 @@ const MANAGER_ROLES = ['super_admin', 'hr', 'sef_srus', 'director_institut', 'di
 
 const DoctoralCoordinator = () => {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const requestedProfile = searchParams.get('profile');
   const { role, loading: roleLoading } = useUserRole();
   const { isCoordinator, loading: coordLoading } = useDoctoralCoordinator();
   const isManager = !!role && MANAGER_ROLES.includes(role);
@@ -91,8 +93,11 @@ const DoctoralCoordinator = () => {
     if (error) { toast.error('Doctoranzii nu au putut fi încărcați'); return; }
     const list = (data || []) as Student[];
     setStudents(list);
-    setSelectedId((prev) => (prev && list.some((item) => item.id === prev) ? prev : list[0]?.id || null));
-  }, [user, isManager]);
+    setSelectedId((prev) => {
+      if (requestedProfile && list.some((item) => item.id === requestedProfile)) return requestedProfile;
+      return prev && list.some((item) => item.id === prev) ? prev : list[0]?.id || null;
+    });
+  }, [user, isManager, requestedProfile]);
 
   const loadDetails = useCallback(async (profileId: string) => {
     const [{ data: milestoneData }, { data: documentData }, { data: noteData }] = await Promise.all([

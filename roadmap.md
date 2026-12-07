@@ -1,6 +1,7 @@
 # Roadmap intranet ICMPP
 
 ## În lucru
+- [x] Notificare în intranet la aprobarea doctorandului pentru conducătorul activ alocat, fără dubluri la editare/reactivare; profil deschis din notificare în cont temporar, 3 teste acces real și 2 teste destinație trecute; date fictive eliminate
 - [x] Bun venit doctoral personalizat la prima intrare: numele din profilul propriu activ, confirmare păstrată în cont; desktop, telefon, reintrare și browser nou verificate cu doctorand temporar; 5 teste trecute, profil fictiv eliminat
 - [x] Stabilizare doctoranzi: statut și acces sincronizate, profil și documente private, comunitate protejată
 - [x] Parole: păstrarea 2FA la verificarea parolei și confirmare 2FA la resetare — schimbare și resetare AAL1 cu TOTP verificate în cont temporar
