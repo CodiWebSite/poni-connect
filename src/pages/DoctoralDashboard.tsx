@@ -17,8 +17,9 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { doctoralFileError } from '@/utils/doctoralDocuments';
+import DoctoralWelcome from '@/components/doctoral/DoctoralWelcome';
 
-type DoctoralProfile = { id: string; thesis_title: string | null; coordinator_name: string | null; doctoral_school: string | null; study_year: number | null; expected_completion_date: string | null; progress_percent: number; status: string };
+type DoctoralProfile = { id: string; full_name: string; user_id: string; thesis_title: string | null; coordinator_name: string | null; doctoral_school: string | null; study_year: number | null; expected_completion_date: string | null; progress_percent: number; status: string };
 type Milestone = { id: string; title: string; description: string | null; due_date: string | null; status: string };
 type DocumentRow = { id: string; title: string; file_name: string; storage_path: string; review_notes: string | null; status: string; created_at: string };
 
@@ -47,14 +48,14 @@ const DoctoralDashboard = () => {
     try {
     let profileData: DoctoralProfile | null = null;
     if (isManager) {
-      const { data, error } = await supabase.from('doctoral_profiles').select('id,full_name,thesis_title,coordinator_name,doctoral_school,study_year,expected_completion_date,progress_percent,status').order('full_name');
+      const { data, error } = await supabase.from('doctoral_profiles').select('id,full_name,user_id,thesis_title,coordinator_name,doctoral_school,study_year,expected_completion_date,progress_percent,status').order('full_name');
       if (error) throw error;
       const list = (data || []) as (DoctoralProfile & { full_name: string | null })[];
       setAllProfiles(list);
       profileData = list.find((item) => item.id === selectedId) || list[0] || null;
       if (profileData) setSelectedId(profileData.id);
     } else {
-      const { data, error } = await supabase.from('doctoral_profiles').select('id,thesis_title,coordinator_name,doctoral_school,study_year,expected_completion_date,progress_percent,status').eq('user_id', user.id).maybeSingle();
+      const { data, error } = await supabase.from('doctoral_profiles').select('id,full_name,user_id,thesis_title,coordinator_name,doctoral_school,study_year,expected_completion_date,progress_percent,status').eq('user_id', user.id).maybeSingle();
       if (error) throw error;
       profileData = data;
     }
@@ -111,6 +112,7 @@ const DoctoralDashboard = () => {
 
   return (
     <MainLayout title="Spațiul Doctoral"><div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      {!isManager && !loading && !loadError && profile && user && <DoctoralWelcome fullName={profile.full_name} userId={user.id} ownerId={profile.user_id} status={profile.status} />}
       <PageHeader eyebrow="ICMPP · Doctoranzi" title={isManager ? 'Spațiul Doctoral' : 'Parcursul meu doctoral'} description={isManager ? 'Vizualizare pentru conducere: parcursul și documentele doctoranzilor' : profile?.thesis_title || 'Profil academic'} icon={GraduationCap} />
       {loading && <p role="status" className="py-4 text-muted-foreground">Se încarcă parcursul doctoral…</p>}
       {loadError && <div role="alert" className="mb-4 flex flex-wrap items-center gap-3"><p>Datele nu au putut fi încărcate.</p><Button variant="outline" onClick={loadData}>Reîncearcă</Button></div>}

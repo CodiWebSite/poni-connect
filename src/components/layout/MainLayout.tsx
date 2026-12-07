@@ -41,7 +41,7 @@ const MainLayout = ({ children, title, description }: MainLayoutProps) => {
   return (
     <div className="min-h-screen bg-background">
       <ChristmasDecor />
-      {!isSocial && <OnboardingTour />}
+      {!isSocial && !pathname.startsWith('/doctoral') && <OnboardingTour />}
       {/* Desktop Sidebar - hidden on mobile */}
       <div className="hidden md:block">
         {isSocial ? <SocialSidebar /> : <Sidebar />}

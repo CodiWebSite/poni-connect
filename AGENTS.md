@@ -20,3 +20,4 @@
 - Doctoral profile status changes synchronize doctoral roles in a database trigger; profile/content guards preserve identities and reviewer-only decisions, so coordinator actions cannot leave suspended users with active access.
 - Current-password checks use an isolated nonpersistent auth client; password updates require an AAL2 challenge when an enrolled factor needs it, so reauthentication never downgrades the app session.
 - Doctoral uploads share file validation and register private files before showing success; failed registration removes the orphan, so students and coordinators use consistent document rules.
+- Doctoral first-entry greetings use the student's own active profile name and a non-security acknowledgement in user metadata; account-backed persistence prevents repetition across devices, and doctoral pages omit the unrelated employee tour.
