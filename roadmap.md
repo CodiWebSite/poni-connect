@@ -1,7 +1,7 @@
 # Roadmap intranet ICMPP
 
 ## În lucru
-- [ ] Excepție permanentă reciprocă în Calendar Concedii pentru Ciornei–Tabără, fără drepturi suplimentare de aprobare; verificare vizibilitate și izolare
+- [x] Excepție permanentă reciprocă în Calendar Concedii pentru Ciornei–Tabără, fără drepturi suplimentare de aprobare; verificată în ambele conturi pe calculator și telefon, accesul la date sensibile refuzat
 - [x] Calendar concedii pentru înlocuitorii activi: echipa proprie și echipele preluate, acces limitat la concedii aprobate; calculator, telefon și navigare între luni verificate în cont temporar; expirare/dezactivare și protecția datelor verificate, 7 teste locale și 9 verificări live trecute, date fictive eliminate
 - [x] Notificare în intranet la aprobarea doctorandului pentru conducătorul activ alocat, fără dubluri la editare/reactivare; profil deschis din notificare în cont temporar, 3 teste acces real și 2 teste destinație trecute; date fictive eliminate
 - [x] Bun venit doctoral personalizat la prima intrare: numele din profilul propriu activ, confirmare păstrată în cont; desktop, telefon, reintrare și browser nou verificate cu doctorand temporar; 5 teste trecute, profil fictiv eliminat

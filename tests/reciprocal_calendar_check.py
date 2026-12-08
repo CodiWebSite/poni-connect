@@ -44,6 +44,12 @@ class ReciprocalCalendarTests(unittest.TestCase):
             self.assertLessEqual(row['start_date'], '2026-12-31')
             self.assertGreaterEqual(row['end_date'], '2026-12-01')
 
+    def test_anonymous_cannot_read_team_calendars(self):
+        response = requests.post(self.base + 'rpc/get_delegated_leave_calendar',
+                                 headers={'apikey': os.environ['CALENDAR_TEST_KEY']},
+                                 json={'_month': '2026-12-01'}, timeout=30)
+        self.assertIn(response.status_code, (401, 403))
+
     def test_exception_does_not_grant_peer_personal_data(self):
         if self.user_id not in PEERS:
             self.skipTest('Personal-data denial is checked with the two non-HR peer accounts.')
