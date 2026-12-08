@@ -147,7 +147,8 @@ const MyTeam = () => {
       .from('leave_carryover')
       .select('employee_personal_data_id, remaining_days')
       .in('employee_personal_data_id', epdIds)
-      .eq('to_year', currentYear);
+      .eq('to_year', currentYear)
+      .is('closed_at', null);
 
     const carryoverMap: Record<string, number> = {};
     (carryovers || []).forEach(c => {

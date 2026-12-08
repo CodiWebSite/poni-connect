@@ -464,7 +464,9 @@ export function LeaveApprovalPanel({ onUpdated }: LeaveApprovalPanelProps) {
       .select('id, remaining_days, used_days')
       .eq('employee_personal_data_id', request.epd_id)
       .eq('to_year', currentYear)
-      .gt('remaining_days', 0);
+      .is('closed_at', null)
+      .gt('remaining_days', 0)
+      .order('from_year', { ascending: true });
 
     if (carryovers && carryovers.length > 0) {
       for (const carry of carryovers) {

@@ -98,7 +98,7 @@ const HRManagement = () => {
 
     const currentYear = new Date().getFullYear();
     const [{ data: carryovers }, { data: bonusesData }, { data: allProfiles }] = await Promise.all([
-      supabase.from('leave_carryover').select('employee_personal_data_id, remaining_days').eq('to_year', currentYear),
+      supabase.from('leave_carryover').select('employee_personal_data_id, remaining_days').eq('to_year', currentYear).is('closed_at', null),
       supabase.from('leave_bonus').select('employee_personal_data_id, bonus_days').eq('year', currentYear),
       supabase.from('profiles').select('user_id, full_name, avatar_url'),
     ]);

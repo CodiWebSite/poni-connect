@@ -1,3 +1,4 @@
+import { planCarryoverChange, carryoverTotal, carryoverYearsLabel, type CarryoverRow } from '@/utils/leaveCarryoverAllocation';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -53,7 +54,7 @@ export const LeaveEditDialog = ({ open, onOpenChange, leave, employeeRecordId, e
   const [customHolidayDates, setCustomHolidayDates] = useState<string[]>([]);
   const [customHolidayNames, setCustomHolidayNames] = useState<Record<string, string>>({});
   const [carryoverDays, setCarryoverDays] = useState(0);
-  const [carryoverRecord, setCarryoverRecord] = useState<{ id: string; used_days: number; remaining_days: number } | null>(null);
+  const [carryoverRows, setCarryoverRows] = useState<CarryoverRow[]>([]);
   const [currentBalance, setCurrentBalance] = useState(0);
 
   useEffect(() => {
@@ -115,19 +116,14 @@ export const LeaveEditDialog = ({ open, onOpenChange, leave, employeeRecordId, e
     const currentYear = new Date().getFullYear();
     const { data } = await supabase
       .from('leave_carryover')
-      .select('id, used_days, remaining_days')
+      .select('id, from_year, used_days, remaining_days')
       .eq('employee_personal_data_id', empEpdId)
-      .eq('from_year', currentYear - 1)
       .eq('to_year', currentYear)
-      .maybeSingle();
-
-    if (data) {
-      setCarryoverDays(data.remaining_days);
-      setCarryoverRecord(data);
-    } else {
-      setCarryoverDays(0);
-      setCarryoverRecord(null);
-    }
+      .is('closed_at', null)
+      .order('from_year', { ascending: true });
+    const list = (data || []) as CarryoverRow[];
+    setCarryoverRows(list);
+    setCarryoverDays(carryoverTotal(list));
   };
 
   const oldDays = leave?.details?.numberOfDays || 0;
@@ -214,28 +210,13 @@ export const LeaveEditDialog = ({ open, onOpenChange, leave, employeeRecordId, e
         let diffCarryover = 0;
         let diffCurrent = 0;
 
-        if (deductFrom === 'carryover') {
-          diffCarryover = daysDiff;
-        } else if (deductFrom === 'current') {
-          diffCurrent = daysDiff;
-        } else {
-          // Auto: for increases, take from carryover first; for decreases, return to carryover first (FIFO)
-          if (daysDiff > 0) {
-            diffCarryover = Math.min(daysDiff, carryoverDays);
-            diffCurrent = daysDiff - diffCarryover;
-          } else {
-            const returnable = Math.min(Math.abs(daysDiff), carryoverRecord?.used_days || 0);
-            diffCarryover = -returnable;
-            diffCurrent = daysDiff + returnable;
-          }
-        }
+        // Auto/carryover: oldest carryover first on increase, newest first on decrease
+        const plan = deductFrom === 'current' ? { updates: [], applied: 0 } : planCarryoverChange(carryoverRows, daysDiff);
+        diffCarryover = plan.applied;
+        diffCurrent = daysDiff - diffCarryover;
 
-        // Update carryover if needed
-        if (diffCarryover !== 0 && carryoverRecord) {
-          await supabase.from('leave_carryover').update({
-            used_days: carryoverRecord.used_days + diffCarryover,
-            remaining_days: carryoverRecord.remaining_days - diffCarryover,
-          }).eq('id', carryoverRecord.id);
+        for (const u of plan.updates) {
+          await supabase.from('leave_carryover').update({ used_days: u.used_days, remaining_days: u.remaining_days }).eq('id', u.id);
         }
 
         // Update employee_records if available (only current year portion)
@@ -388,13 +369,13 @@ export const LeaveEditDialog = ({ open, onOpenChange, leave, employeeRecordId, e
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="auto" id="edit-deduct-auto" />
                   <Label htmlFor="edit-deduct-auto" className="text-sm font-normal cursor-pointer">
-                    Automat (mai întâi report {new Date().getFullYear() - 1}, apoi {new Date().getFullYear()})
+                    Automat (mai întâi report {carryoverYearsLabel(carryoverRows)}, de la cel mai vechi, apoi {new Date().getFullYear()})
                   </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="carryover" id="edit-deduct-carryover" />
                   <Label htmlFor="edit-deduct-carryover" className="text-sm font-normal cursor-pointer">
-                    Doar din report {new Date().getFullYear() - 1} ({carryoverDays} zile disponibile)
+                    Doar din report {carryoverYearsLabel(carryoverRows)} ({carryoverDays} zile disponibile)
                   </Label>
                 </div>
                 <div className="flex items-center space-x-2">

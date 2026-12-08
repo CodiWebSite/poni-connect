@@ -1,3 +1,4 @@
+import { planCarryoverChange, carryoverTotal, carryoverYearsLabel, type CarryoverRow } from '@/utils/leaveCarryoverAllocation';
 import { useState, useEffect, useRef } from 'react';
 import { NON_DEDUCTIBLE_TYPES, LEAVE_TYPES, getLeaveStyle } from '@/utils/leaveTypes';
 import { supabase } from '@/integrations/supabase/client';
@@ -78,7 +79,7 @@ export const EmployeeLeaveHistory = ({ open, onOpenChange, employeeName, userId,
   const [customHolidayDates, setCustomHolidayDates] = useState<string[]>([]);
   const [customHolidayNames, setCustomHolidayNames] = useState<Record<string, string>>({});
   const [carryoverDays, setCarryoverDays] = useState(0);
-  const [carryoverRecord, setCarryoverRecord] = useState<{ id: string; used_days: number; remaining_days: number } | null>(null);
+  const [carryoverRows, setCarryoverRows] = useState<CarryoverRow[]>([]);
   const [currentBalance, setCurrentBalance] = useState(0);
   const [totalLeaveDays, setTotalLeaveDays] = useState(21);
   const [overlaps, setOverlaps] = useState<string[]>([]);
@@ -121,9 +122,9 @@ export const EmployeeLeaveHistory = ({ open, onOpenChange, employeeName, userId,
       setTotalLeaveDays(epd.total_leave_days || 21);
       setCurrentBalance((epd.total_leave_days || 21) - (epd.used_leave_days || 0));
       const currentYear = new Date().getFullYear();
-      const { data: co } = await supabase.from('leave_carryover').select('id, used_days, remaining_days').eq('employee_personal_data_id', epd.id).eq('from_year', currentYear - 1).eq('to_year', currentYear).maybeSingle();
-      if (co) { setCarryoverDays(co.remaining_days); setCarryoverRecord(co); }
-      else { setCarryoverDays(0); setCarryoverRecord(null); }
+      const { data: co } = await supabase.from('leave_carryover').select('id, from_year, used_days, remaining_days').eq('employee_personal_data_id', epd.id).eq('to_year', currentYear).is('closed_at', null).order('from_year', { ascending: true });
+      const list = (co || []) as CarryoverRow[];
+      setCarryoverRows(list); setCarryoverDays(carryoverTotal(list));
     }
   };
 
@@ -270,11 +271,10 @@ export const EmployeeLeaveHistory = ({ open, onOpenChange, employeeName, userId,
 
       // Update balances if deductible
       if (isDeductible) {
-        if (daysFromCarryover > 0 && carryoverRecord) {
-          await supabase.from('leave_carryover').update({
-            used_days: carryoverRecord.used_days + daysFromCarryover,
-            remaining_days: carryoverRecord.remaining_days - daysFromCarryover,
-          }).eq('id', carryoverRecord.id);
+        if (daysFromCarryover > 0) {
+          for (const u of planCarryoverChange(carryoverRows, daysFromCarryover).updates) {
+            await supabase.from('leave_carryover').update({ used_days: u.used_days, remaining_days: u.remaining_days }).eq('id', u.id);
+          }
         }
 
         if (employeeRecordId) {
@@ -560,11 +560,11 @@ export const EmployeeLeaveHistory = ({ open, onOpenChange, employeeName, userId,
                   <RadioGroup value={addDeductFrom} onValueChange={(v) => setAddDeductFrom(v as any)} className="space-y-1">
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="auto" id="add-auto" />
-                      <Label htmlFor="add-auto" className="text-sm font-normal cursor-pointer">Automat (mai întâi report {new Date().getFullYear() - 1}, apoi {new Date().getFullYear()})</Label>
+                      <Label htmlFor="add-auto" className="text-sm font-normal cursor-pointer">Automat (mai întâi report {carryoverYearsLabel(carryoverRows)}, de la cel mai vechi, apoi {new Date().getFullYear()})</Label>
                     </div>
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="carryover" id="add-carry" />
-                      <Label htmlFor="add-carry" className="text-sm font-normal cursor-pointer">Doar report {new Date().getFullYear() - 1} ({carryoverDays} zile)</Label>
+                      <Label htmlFor="add-carry" className="text-sm font-normal cursor-pointer">Doar report {carryoverYearsLabel(carryoverRows)} ({carryoverDays} zile)</Label>
                     </div>
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="current" id="add-current" />

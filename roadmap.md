@@ -1,6 +1,7 @@
 # Roadmap intranet ICMPP
 
 ## În lucru
+- [x] Reporturi multianuale 2027: HR (adăugare, editare), aprobare finală și liste de sold folosesc doar reporturile deschise, cel mai vechi întâi
 - [x] Excepție permanentă reciprocă în Calendar Concedii pentru Ciornei–Tabără, fără drepturi suplimentare de aprobare; verificată în ambele conturi pe calculator și telefon, accesul la date sensibile refuzat
 - [x] Calendar concedii pentru înlocuitorii activi: echipa proprie și echipele preluate, acces limitat la concedii aprobate; calculator, telefon și navigare între luni verificate în cont temporar; expirare/dezactivare și protecția datelor verificate, 7 teste locale și 9 verificări live trecute, date fictive eliminate
 - [x] Notificare în intranet la aprobarea doctorandului pentru conducătorul activ alocat, fără dubluri la editare/reactivare; profil deschis din notificare în cont temporar, 3 teste acces real și 2 teste destinație trecute; date fictive eliminate
