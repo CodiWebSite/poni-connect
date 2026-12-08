@@ -1,4 +1,5 @@
 # Project Architecture Rules
+- Delegated leave calendars use an auth-scoped read-only RPC with a Bucharest-date gate and minimal approved absence fields; navigation recognizes active delegates separately from designated approvers, so inherited teams never require broader personal-data or approval permissions.
 
 - Cloud authentication emails retain the managed signature-verified handler; website links come from shared auth-email-config independently of scaffolded sender settings, and institutional operational SMTP remains separate, so sender-domain changes cannot misdirect users or interrupt HR notifications.
 

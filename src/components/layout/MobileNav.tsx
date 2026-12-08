@@ -57,7 +57,7 @@ const MobileNav = () => {
   const { user, signOut } = useAuth();
   const { isSuperAdmin, canManageHR, isSef, isSefSRUS, canManageLibrary, isSalarizare, canAccessMedical, hasDoctoralAccess, role, isInstituteLeadership } = useUserRole();
   const { isCoordinator: isDoctoralCoordinator } = useDoctoralCoordinator();
-  const { isDesignatedApprover } = useIsApprover();
+  const { isDesignatedApprover, isActiveDelegate } = useIsApprover();
   const { canAccess: canAccessDecisions } = useDecisionRegistryAccess();
   const { canAccess: canAccessVisits } = useSchoolVisitsAccess();
   const [isOpen, setIsOpen] = useState(false);
@@ -106,7 +106,7 @@ const MobileNav = () => {
     { icon: Megaphone, label: 'Anunțuri', path: '/announcements' },
     { icon: UserCircle, label: 'Profilul Meu', path: '/my-profile' },
     ...((isSef || isSefSRUS || canManageHR || isSuperAdmin || isDesignatedApprover) ? [{ icon: Users, label: 'Echipa Mea', path: '/my-team' }] : []),
-    ...((isSef || isSefSRUS || canManageHR || isSuperAdmin || isDesignatedApprover) ? [{ icon: Calendar, label: 'Calendar Concedii', path: '/leave-calendar' }] : []),
+    ...((isSef || isSefSRUS || canManageHR || isSuperAdmin || isDesignatedApprover || isActiveDelegate || isInstituteLeadership) ? [{ icon: Calendar, label: 'Calendar Concedii', path: '/leave-calendar' }] : []),
     ...(canAccessDecisions ? [{ icon: ScrollText, label: 'Registru Decizii', path: '/registru-decizii' }] : []),
     ...(canAccessVisits ? [{ icon: SchoolIcon, label: 'Programări vizite', path: '/programari-vizite' }] : []),
     { icon: FolderDown, label: 'Formulare', path: '/formulare' },

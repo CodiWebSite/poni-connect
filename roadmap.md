@@ -1,6 +1,7 @@
 # Roadmap intranet ICMPP
 
 ## În lucru
+- [x] Calendar concedii pentru înlocuitorii activi: echipa proprie și echipele preluate, acces limitat la concedii aprobate; calculator, telefon și navigare între luni verificate în cont temporar; expirare/dezactivare și protecția datelor verificate, 7 teste locale și 9 verificări live trecute, date fictive eliminate
 - [x] Notificare în intranet la aprobarea doctorandului pentru conducătorul activ alocat, fără dubluri la editare/reactivare; profil deschis din notificare în cont temporar, 3 teste acces real și 2 teste destinație trecute; date fictive eliminate
 - [x] Bun venit doctoral personalizat la prima intrare: numele din profilul propriu activ, confirmare păstrată în cont; desktop, telefon, reintrare și browser nou verificate cu doctorand temporar; 5 teste trecute, profil fictiv eliminat
 - [x] Stabilizare doctoranzi: statut și acces sincronizate, profil și documente private, comunitate protejată

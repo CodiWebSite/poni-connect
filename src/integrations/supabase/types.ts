@@ -5785,6 +5785,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_delegated_leave_calendar: { Args: { _month: string }; Returns: Json }
       get_hr_leave_requests: {
         Args: Record<PropertyKey, never>
         Returns: {

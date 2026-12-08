@@ -7,6 +7,7 @@ import { useUserRole } from '@/hooks/useUserRole';
 import { useIsApprover } from '@/hooks/useIsApprover';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchApproverScope } from '@/utils/approverScope';
+import { readDelegatedCalendar } from '@/utils/delegatedCalendar';
 import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -38,7 +39,7 @@ const DAY_NAMES: Record<number, string> = { 0: 'Dum', 1: 'Lun', 2: 'Mar', 3: 'Mi
 const LeaveCalendar = () => {
   const { user } = useAuth();
   const { isSuperAdmin, canManageHR, isSef, isSefSRUS, isInstituteLeadership, loading: roleLoading } = useUserRole();
-  const { isDesignatedApprover, loading: approverLoading } = useIsApprover();
+  const { isDesignatedApprover, isActiveDelegate, loading: approverLoading } = useIsApprover();
   const isMobile = useIsMobile();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [leaves, setLeaves] = useState<DepartmentLeave[]>([]);
@@ -47,11 +48,15 @@ const LeaveCalendar = () => {
   const [loading, setLoading] = useState(true);
 
   // Restrict access to approvers/HR/admin only
-  const hasAccess = isSuperAdmin || canManageHR || isSef || isSefSRUS || isDesignatedApprover || isInstituteLeadership;
+  const hasAccess = isSuperAdmin || canManageHR || isSef || isSefSRUS || isDesignatedApprover || isInstituteLeadership || isActiveDelegate;
 
   useEffect(() => {
-    if (user && !roleLoading && !approverLoading) fetchData();
-  }, [user, currentMonth, roleLoading, approverLoading, isInstituteLeadership, canManageHR, isSuperAdmin]);
+    if (!user || roleLoading || approverLoading || !hasAccess) return;
+    void fetchData();
+    const refresh = () => { void fetchData(); };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [user, currentMonth, roleLoading, approverLoading, isInstituteLeadership, canManageHR, isSuperAdmin, isActiveDelegate, hasAccess]);
 
 
   const fetchData = async () => {
@@ -67,7 +72,10 @@ const LeaveCalendar = () => {
     if (userDept) scopeDepts.add(userDept.toLowerCase());
     const scopeUserIds = new Set(scope.employeeUserIds);
     const seesEveryone = isInstituteLeadership || canManageHR || isSuperAdmin;
-    setDepartment(seesEveryone ? 'Toate departamentele' : (scope.departments.length > 1 ? scope.departments.join(' • ') : userDept));
+    const { data: delegatedData, error: delegatedError } = await supabase.rpc('get_delegated_leave_calendar', { _month: format(currentMonth, 'yyyy-MM-01') });
+    const delegatedCalendar = readDelegatedCalendar(delegatedError ? null : delegatedData);
+    const visibleDepartments = [...new Set([...scope.departments, ...delegatedCalendar.departments])];
+    setDepartment(seesEveryone ? 'Toate departamentele' : (visibleDepartments.join(' • ') || userDept));
     const inScope = (empDept: string | null | undefined, empUserId?: string | null) =>
       seesEveryone || (!!empDept && scopeDepts.has(empDept.toLowerCase())) || (!!empUserId && scopeUserIds.has(empUserId));
 
@@ -231,6 +239,21 @@ const LeaveCalendar = () => {
         });
       }
     });
+
+    for (const leave of delegatedCalendar.leaves) {
+      const personId = `epd_${leave.employee_id}`;
+      const key = `${personId}|${leave.start_date}|${leave.end_date}`;
+      // Only mark entries actually displayed as present; filtered source rows may share this key.
+      if (entries.some(entry => `${entry.employeeId}|${entry.startDate}|${entry.endDate}` === key)) continue;
+      entries.push({
+        employeeId: personId,
+        employeeName: getCanonicalDisplayName(personId, leave.employee_name),
+        startDate: leave.start_date,
+        endDate: leave.end_date,
+        leaveType: leave.leave_type,
+        isCurrentUser: epdIdToUserId[leave.employee_id] === user.id,
+      });
+    }
 
     entries.sort((a, b) => {
       if (a.isCurrentUser && !b.isCurrentUser) return -1;

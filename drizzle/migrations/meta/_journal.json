@@ -267,6 +267,13 @@
       "when": 1796632219301,
       "tag": "0037_notify_doctoral_coordinator_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796718028653,
+      "tag": "0038_delegated_team_leave_calendar",
+      "breakpoints": true
     }
   ]
 }

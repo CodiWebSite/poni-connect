@@ -68,7 +68,7 @@ const Sidebar = () => {
   const { isCoordinator: isDoctoralCoordinator, studentCount: coordinatorStudents } = useDoctoralCoordinator();
   const { canAccess: canAccessDecisions } = useDecisionRegistryAccess();
   const { canAccess: canAccessVisits } = useSchoolVisitsAccess();
-  const { isDesignatedApprover } = useIsApprover();
+  const { isDesignatedApprover, isActiveDelegate } = useIsApprover();
   const { canAccessPage } = usePageAccess();
   const { isCollapsed, toggleCollapsed } = useSidebarContext();
   const { isDemo, toggleDemo } = useDemoMode();
@@ -342,7 +342,7 @@ const Sidebar = () => {
       if (pageKey === 'my-team' && isDesignatedApprover) return true;
       // Leave calendar: only visible to approvers, HR, admin, super_admin
       if (pageKey === 'leave-calendar') {
-        return isSuperAdmin || canManageHR || isSef || isSefSRUS || isDesignatedApprover;
+        return isSuperAdmin || canManageHR || isSef || isSefSRUS || isDesignatedApprover || isActiveDelegate || isInstituteLeadership;
       }
       return canAccessPage(pageKey);
     });
