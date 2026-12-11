@@ -36,6 +36,7 @@ const DoctoralProfile = lazy(() => import("./pages/DoctoralProfile"));
 const MyNews = lazy(() => import("./pages/MyNews"));
 const QuarterlyReport = lazy(() => import("./pages/QuarterlyReport"));
 const DecisionRegistry = lazy(() => import("./pages/DecisionRegistry"));
+const GatePresence = lazy(() => import("./pages/GatePresence"));
 const SchoolVisits = lazy(() => import("./pages/SchoolVisits"));
 const HRManagement = lazy(() => import("./pages/HRManagement"));
 const Admin = lazy(() => import("./pages/Admin"));
@@ -341,6 +342,7 @@ const App = () => (
                 <Route path="/raport-trimestrial" element={<QuarterlyReport />} />
                 <Route path="/registru-decizii" element={<DecisionRegistry />} />
                 <Route path="/programari-vizite" element={<SchoolVisits />} />
+                <Route path="/poarta" element={<GatePresence />} />
                 <Route path="/leave-calendar" element={<LeaveCalendar />} />
                 <Route path="/my-profile" element={<ProfileRoute />} />
                 <Route path="/hr-management" element={<HRManagement />} />

@@ -7,6 +7,7 @@ import { BentoGrid, BentoMain, BentoSide, SectionTitle } from './DashboardShell'
 import { StatusBadge } from '@/components/ui/status-badge';
 import { EmptyState } from '@/components/ui/empty-state';
 import DashboardGreeting from './DashboardGreeting';
+import AfterHoursCard from './AfterHoursCard';
 import DashboardBulletinBoard from './DashboardBulletinBoard';
 import QuickActionsGrid, { QuickAction } from './QuickActionsGrid';
 import DashboardAnnouncements from './DashboardAnnouncements';
@@ -175,6 +176,7 @@ const EmployeeDashboard = () => {
           </Button>
         }
       />
+      <AfterHoursCard />
 
       <div className="mt-4">
         <SummaryStrip pendingRequests={pendingCount} onSummary={setSummary} />

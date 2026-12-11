@@ -164,6 +164,49 @@ export type Database = {
           },
         ]
       }
+      after_hours_presence: {
+        Row: {
+          checked_in_at: string
+          checked_out_at: string | null
+          checked_out_by: string | null
+          created_at: string
+          expected_leave: string
+          full_name: string
+          id: string
+          location: string | null
+          presence_date: string
+          reason: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checked_in_at?: string
+          checked_out_at?: string | null
+          checked_out_by?: string | null
+          created_at?: string
+          expected_leave: string
+          full_name: string
+          id?: string
+          location?: string | null
+          presence_date?: string
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          checked_in_at?: string
+          checked_out_at?: string | null
+          checked_out_by?: string | null
+          created_at?: string
+          expected_leave?: string
+          full_name?: string
+          id?: string
+          location?: string | null
+          presence_date?: string
+          reason?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       analytics_events: {
         Row: {
           action: string | null
@@ -2141,6 +2184,22 @@ export type Database = {
           key?: string
           updated_at?: string
           updated_by?: string | null
+        }
+        Relationships: []
+      }
+      gate_presence_access: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -5749,6 +5808,7 @@ export type Database = {
         Returns: boolean
       }
       can_publish_events: { Args: { _user_id: string }; Returns: boolean }
+      can_view_gate_presence: { Args: { _user_id: string }; Returns: boolean }
       can_view_institute_leave: { Args: { _user_id: string }; Returns: boolean }
       can_view_medical_status: { Args: { _user_id: string }; Returns: boolean }
       can_view_restricted_management: {

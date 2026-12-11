@@ -6,6 +6,7 @@ import { useDoctoralCoordinator } from '@/hooks/useDoctoralCoordinator';
 import { useIsApprover } from '@/hooks/useIsApprover';
 import { useDecisionRegistryAccess } from '@/hooks/useDecisionRegistryAccess';
 import { useSchoolVisitsAccess } from '@/hooks/useSchoolVisitsAccess';
+import { useGatePresenceAccess } from '@/hooks/useGatePresenceAccess';
 import { School as SchoolIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -60,6 +61,7 @@ const MobileNav = () => {
   const { isDesignatedApprover, isActiveDelegate } = useIsApprover();
   const { canAccess: canAccessDecisions } = useDecisionRegistryAccess();
   const { canAccess: canAccessVisits } = useSchoolVisitsAccess();
+  const { canAccess: canAccessGate } = useGatePresenceAccess();
   const [isOpen, setIsOpen] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [fullName, setFullName] = useState('');
@@ -109,6 +111,7 @@ const MobileNav = () => {
     ...((isSef || isSefSRUS || canManageHR || isSuperAdmin || isDesignatedApprover || isActiveDelegate || isInstituteLeadership) ? [{ icon: Calendar, label: 'Calendar Concedii', path: '/leave-calendar' }] : []),
     ...(canAccessDecisions ? [{ icon: ScrollText, label: 'Registru Decizii', path: '/registru-decizii' }] : []),
     ...(canAccessVisits ? [{ icon: SchoolIcon, label: 'Programări vizite', path: '/programari-vizite' }] : []),
+    ...(canAccessGate ? [{ icon: SchoolIcon, label: 'Poarta — după program', path: '/poarta' }] : []),
     { icon: FolderDown, label: 'Formulare', path: '/formulare' },
     { icon: FileText, label: 'Cerere Concediu', path: '/leave-request' },
     ...(canManageLibrary ? [{ icon: BookOpen, label: 'Bibliotecă', path: '/library' }] : []),
