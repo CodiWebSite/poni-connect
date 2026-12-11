@@ -145,15 +145,16 @@ const LeaveCalendar = () => {
 
     // Fetch carryover data for source labels
     const allEpdIds = (epdData || []).map(e => e.id);
-    let carryoverMap: Record<string, { from_year: number; initial_days: number; remaining_days: number }[]> = {};
+    let carryoverMap: Record<string, { from_year: number; to_year: number; initial_days: number; remaining_days: number }[]> = {};
     if (allEpdIds.length > 0) {
       const { data: carryovers } = await supabase
         .from('leave_carryover')
-        .select('employee_personal_data_id, from_year, initial_days, remaining_days')
-        .in('employee_personal_data_id', allEpdIds);
+        .select('employee_personal_data_id, from_year, to_year, initial_days, remaining_days')
+        .in('employee_personal_data_id', allEpdIds)
+        .is('closed_at', null);
       (carryovers || []).forEach(c => {
         if (!carryoverMap[c.employee_personal_data_id]) carryoverMap[c.employee_personal_data_id] = [];
-        carryoverMap[c.employee_personal_data_id].push({ from_year: c.from_year, initial_days: c.initial_days, remaining_days: c.remaining_days });
+        carryoverMap[c.employee_personal_data_id].push({ from_year: c.from_year, to_year: c.to_year, initial_days: c.initial_days, remaining_days: c.remaining_days });
       });
     }
 
@@ -271,20 +272,25 @@ const LeaveCalendar = () => {
 
       Object.entries(byYear).forEach(([yearStr, yearEntries]) => {
         const year = Math.min(Number(yearStr), new Date().getFullYear());
-        const relevantCarryover = carryovers.find(c => c.from_year === year - 1 && c.initial_days > 0);
-        let carryoverRemaining = Math.max(relevantCarryover?.remaining_days ?? 0, 0);
+        // Toate reporturile deschise pentru anul soldului, întâi cel mai vechi (FIFO).
+        const pools = carryovers
+          .filter(c => c.to_year === year && c.initial_days > 0)
+          .sort((a, b) => a.from_year - b.from_year)
+          .map(c => ({ fromYear: c.from_year, left: Math.max(c.remaining_days ?? 0, 0) }));
 
         yearEntries.forEach(e => {
-          const days = e.numberOfDays || 0;
-          if (carryoverRemaining <= 0) {
-            e.sourceLabel = `Sold ${year}`;
-          } else if (carryoverRemaining >= days) {
-            e.sourceLabel = `Report ${year - 1}`;
-            carryoverRemaining -= days;
-          } else {
-            e.sourceLabel = `Report ${year - 1} + Sold ${year}`;
-            carryoverRemaining = 0;
+          let need = e.numberOfDays || 0;
+          const parts: string[] = [];
+          for (const pool of pools) {
+            if (need <= 0) break;
+            if (pool.left <= 0) continue;
+            const take = Math.min(pool.left, need);
+            pool.left -= take;
+            need -= take;
+            parts.push(`Report ${pool.fromYear}`);
           }
+          if (need > 0 || parts.length === 0) parts.push(`Sold ${year}`);
+          e.sourceLabel = parts.join(' + ');
         });
       });
     });
