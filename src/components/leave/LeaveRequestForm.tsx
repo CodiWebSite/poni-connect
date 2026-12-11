@@ -58,6 +58,7 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
   const [colleagues, setColleagues] = useState<ColleagueOption[]>([]);
   const [customHolidayDates, setCustomHolidayDates] = useState<string[]>([]);
   const [carryoverDays, setCarryoverDays] = useState(0);
+  const [carryoverLabel, setCarryoverLabel] = useState(String(new Date().getFullYear() - 1));
   const [bonusDays, setBonusDays] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -221,7 +222,7 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
       const currentYear = new Date().getFullYear();
       const { data: carryovers } = await supabase
         .from('leave_carryover')
-        .select('remaining_days')
+        .select('remaining_days, from_year')
         .eq('employee_personal_data_id', pd.id)
         .eq('to_year', currentYear).is('closed_at', null);
 
@@ -232,6 +233,8 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
         .eq('year', currentYear);
 
       setCarryoverDays((carryovers || []).reduce((s, c) => s + c.remaining_days, 0));
+      const yrs = [...new Set((carryovers || []).filter(c => c.remaining_days > 0).map(c => c.from_year))].sort();
+      setCarryoverLabel(yrs.length ? yrs.join(', ') : String(currentYear - 1));
       setBonusDays((bonuses || []).reduce((s, b) => s + b.bonus_days, 0));
     }
 
@@ -279,6 +282,8 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
   };
 
   const requestYear = startDate ? parseInt(startDate.slice(0, 4), 10) : new Date().getFullYear();
+  // Soldurile afișate sunt cele ale anului în curs, indiferent de anul cererii
+  const balanceYear = new Date().getFullYear();
   const currentYearBalance = Math.max(0, (employeeData?.total_leave_days ?? 0) - (employeeData?.used_leave_days ?? 0));
   const availableDays = currentYearBalance + carryoverDays + bonusDays;
 
@@ -612,13 +617,13 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
               {availableDays} zile
             </p>
             <div className="text-xs text-muted-foreground space-y-0.5 mt-1">
-              <p>• {employeeData.total_leave_days} cuvenite {requestYear} − {employeeData.used_leave_days} utilizate = <strong>{currentYearBalance}</strong></p>
-              {carryoverDays > 0 && <p>• {carryoverDays} zile report {requestYear - 1}</p>}
+              <p>• {employeeData.total_leave_days} cuvenite {balanceYear} − {employeeData.used_leave_days} utilizate = <strong>{currentYearBalance}</strong></p>
+              {carryoverDays > 0 && <p>• {carryoverDays} zile report {carryoverLabel}</p>}
               {bonusDays > 0 && <p>• {bonusDays} zile Sold+ (suplimentar)</p>}
             </div>
             {carryoverDays > 0 && (
               <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                ⚠ Se consumă mai întâi soldul din {requestYear - 1} ({carryoverDays} zile disponibile)
+                ⚠ Se consumă mai întâi soldul din {carryoverLabel} ({carryoverDays} zile disponibile)
               </p>
             )}
           </div>
@@ -731,8 +736,8 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
             </p>
             {carryoverDays > 0 && workingDays > 0 && (
               <p className="text-xs text-muted-foreground">
-                Se vor consuma: <strong>{deductionBreakdown.from2025} zile din report {requestYear - 1}</strong>
-                {deductionBreakdown.from2026 > 0 && <> și <strong>{deductionBreakdown.from2026} zile din soldul {requestYear}</strong></>}
+                Se vor consuma: <strong>{deductionBreakdown.from2025} zile din report {carryoverLabel}</strong>
+                {deductionBreakdown.from2026 > 0 && <> și <strong>{deductionBreakdown.from2026} zile din soldul {balanceYear}</strong></>}
               </p>
             )}
           </div>
