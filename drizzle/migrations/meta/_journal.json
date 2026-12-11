@@ -288,6 +288,13 @@
       "when": 1796992606543,
       "tag": "0040_after_hours_presence",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796992930161,
+      "tag": "0041_gate_presence_admin_department",
+      "breakpoints": true
     }
   ]
 }
