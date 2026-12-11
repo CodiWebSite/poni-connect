@@ -106,7 +106,7 @@ export function LeaveRequestsList({ refreshTrigger }: LeaveRequestsListProps) {
         .from('leave_carryover')
         .select('remaining_days, initial_days, from_year, to_year')
         .eq('employee_personal_data_id', request.epd_id)
-        .eq('to_year', request.year)
+        .eq('to_year', Math.min(request.year, new Date().getFullYear()))
         .order('from_year', { ascending: true });
       const relevantCarryovers = (carryoverData || []).filter((c: any) =>
         Math.max(0, c.initial_days || 0) > 0 || Math.max(0, c.remaining_days || 0) > 0

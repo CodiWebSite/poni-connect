@@ -278,10 +278,12 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
     rows.forEach((r: any) => {
       const epdId = r.epd_id;
       const requestYear = Number(r.year) || (r.start_date ? new Date(r.start_date).getFullYear() : new Date().getFullYear());
+      // Cererile pentru anul viitor se scad din soldurile anului curent (anul următor nu e încă deschis).
+      const balanceYear = Math.min(requestYear, new Date().getFullYear());
       const totalCurrentYear = Math.max(0, epdMap[epdId]?.total_leave_days ?? 0);
       const currentYearRemainingLive = Math.max(0, totalCurrentYear - (epdMap[epdId]?.used_leave_days ?? 0));
       const relevantCarryovers = (carryoverMap[epdId] || [])
-        .filter(c => c.to_year === requestYear && (Math.max(0, c.initial_days || 0) > 0 || Math.max(0, c.remaining_days || 0) > 0))
+        .filter(c => c.to_year === balanceYear && (Math.max(0, c.initial_days || 0) > 0 || Math.max(0, c.remaining_days || 0) > 0))
         .sort((a, b) => a.from_year - b.from_year);
       const carryoverRemainingLive = relevantCarryovers.reduce((sum, c) => sum + Math.max(0, c.remaining_days), 0);
       const carryoverInitialDays = relevantCarryovers.reduce((sum, c) => sum + Math.max(0, c.initial_days), 0);
@@ -291,7 +293,7 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
       const requestDeductedAt = toTimestamp((r as any).srus_signed_at || (r as any).updated_at || r.created_at);
       const daysToRestore = alreadyDeducted
         ? deductionEvents
-            .filter(event => event.epdId === epdId && event.year === requestYear && event.at >= requestDeductedAt)
+            .filter(event => event.epdId === epdId && (event.year === requestYear || event.year === balanceYear) && event.at >= requestDeductedAt)
             .reduce((sum, event) => sum + Math.max(0, event.days), 0)
         : 0;
       const { currentBefore: currentYearRemaining, carryBefore: carryoverRemaining } = restoreBalance(
@@ -306,9 +308,9 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
       if (days > 0 && carryoverRemaining > 0 && carryoverFromYear) {
         sourceLabels[r.id] = carryoverRemaining >= days
           ? `Report ${carryoverFromYear}`
-          : `Report ${carryoverFromYear} + Sold ${requestYear}`;
+          : `Report ${carryoverFromYear} + Sold ${balanceYear}`;
       } else {
-        sourceLabels[r.id] = `Sold ${requestYear}`;
+        sourceLabels[r.id] = `Sold ${balanceYear}`;
       }
     });
 
@@ -353,7 +355,7 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
           .from('leave_carryover')
           .select('remaining_days, initial_days, from_year, to_year')
           .eq('employee_personal_data_id', request.epd_id)
-          .eq('to_year', request.year)
+          .eq('to_year', Math.min(request.year, new Date().getFullYear()))
           .order('from_year', { ascending: true });
         const relevantCarryovers = (carryoverData || []).filter((c: any) =>
           Math.max(0, c.initial_days || 0) > 0 || Math.max(0, c.remaining_days || 0) > 0
