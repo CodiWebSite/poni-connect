@@ -6,8 +6,8 @@ import { useAuth } from '@/hooks/useAuth';
 const NO_SNOW_USERS = new Set(['543f1946-8668-4bcb-9022-17a47f151993']); // Ana-Loredana Negru
 // Users on slow computers: no animated decor layer at all (saves CPU/RAM).
 export const LITE_DECOR_USERS = new Set([
-  '4b7db4e5-ae2e-43eb-b554-f02a22939946', // Marius Gabriel Isache
-  '2f5e035e-49de-484a-942a-9a65b0208d76', // Codrin Ioan Condrea
+  '4319ec19-d4bb-4d22-8194-2584dee9cb03', // Marius Gabriel Isache
+  'd36e9878-4f59-409a-b206-7a4d40831e6a', // Codrin Ioan Condrea
 ]);
 
 const BALL_COLORS = ['hsl(var(--xmas-red))', 'hsl(var(--xmas-gold))', 'hsl(var(--xmas-red))', 'hsl(var(--xmas-green-light))'];
