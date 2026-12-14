@@ -157,7 +157,9 @@ async function distributeChunk(admin: any, batch_id: string, userId: string, chu
     }
 
 const BG_BUDGET_MS = 100_000;
-const BG_MAX_HOPS = 40;
+const BG_MAX_HOPS = 150;
+// Encryption is CPU-heavy: cap slips per invocation so the worker hands off before the CPU limit kills it.
+const BG_CHUNKS_PER_RUN = 3;
 const BG_COOLDOWN_MS = 2_000;
 
 // Background loop: runs chunks until done or budget spent, then re-invokes itself (bounded by hops).
@@ -168,7 +170,8 @@ async function distributeInBackground(admin: any, batch_id: string, userId: stri
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const started = Date.now();
   let failStreak = 0;
-  while (Date.now() - started < BG_BUDGET_MS) {
+  let chunksRun = 0;
+  while (Date.now() - started < BG_BUDGET_MS && chunksRun++ < BG_CHUNKS_PER_RUN) {
     try {
       const r = await distributeChunk(admin, batch_id, userId, 5, failed);
       for (const f of r.failures) failed.add(f.id);
