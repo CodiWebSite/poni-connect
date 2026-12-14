@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Download, FileText, FileSpreadsheet, File } from 'lucide-react';
 import PageHeader from '@/components/layout/PageHeader';
 import ContextualHelp from '@/components/shared/ContextualHelp';
+import hotarariCs20261104 from '@/assets/hotarari-cs-2026-11-04.pdf.asset.json';
 
 interface Template {
   name: string;
@@ -14,6 +15,7 @@ interface Template {
 }
 
 const templates: Template[] = [
+  { name: 'Hotărârile Consiliului Științific din 04.11.2026 (rezumat)', filename: 'Hotarari_Consiliu_Stiintific_04.11.2026.pdf', category: 'Hotărâri Consiliu Științific', href: hotarariCs20261104.url },
   { name: 'Sigla Institutului „Petru Poni”', filename: 'Sigla_ICMPP.png', category: 'Identitate vizuală', href: '/logo-icmpp.png', preview: '/logo-icmpp.png' },
   { name: 'Model cerere de concediu', filename: 'Model_cerere_concediu.doc', category: 'Resurse Umane' },
   { name: 'Declarația persoanelor întreținute', filename: 'Declaratia_pers_intretinere.doc', category: 'Resurse Umane' },
