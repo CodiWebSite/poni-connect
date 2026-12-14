@@ -1,4 +1,5 @@
 import AdventCalendar from '@/components/festive/AdventCalendar';
+import FestiveDecorHint from '@/components/festive/FestiveDecorHint';
 import { ReactNode, useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -63,6 +64,7 @@ const DashboardGreeting = ({ subtitle, summary, actions }: DashboardGreetingProp
       </div>
       {actions && <div className="shrink-0 flex items-center gap-2">{actions}</div>}
     </div>
+    <FestiveDecorHint />
     <AdventCalendar recipientName={displayName} />
     </>
   );
