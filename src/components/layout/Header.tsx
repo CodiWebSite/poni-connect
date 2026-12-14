@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { GlobalSearch } from '@/components/layout/GlobalSearch';
+import { useFestiveDecor } from '@/hooks/useFestiveDecor';
 import MobileNav from '@/components/layout/MobileNav';
 import HubSwitcher from '@/components/layout/HubSwitcher';
 import { Button } from '@/components/ui/button';
@@ -77,6 +78,7 @@ const Header = ({ title, description }: HeaderProps) => {
   const currentRoute = location.pathname;
   const breadcrumbLabel = routeLabels[currentRoute];
 
+  const festive = useFestiveDecor();
   return (
     <>
     <header className="sticky top-0 z-40 bg-background/75 backdrop-blur-xl border-b border-border px-3 md:px-6 py-2 md:py-2.5">
@@ -120,6 +122,19 @@ const Header = ({ title, description }: HeaderProps) => {
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </Button>
+
+            {festive.season && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={festive.toggle}
+                aria-label={festive.decorOff ? 'Pornește decorul de Crăciun' : 'Oprește decorul de Crăciun (mai rapid pe PC-uri lente)'}
+                title={festive.decorOff ? 'Pornește decorul de Crăciun' : 'Oprește decorul de Crăciun (mai rapid pe PC-uri lente)'}
+                className="h-8 w-8 rounded-md text-base"
+              >
+                <span className={festive.decorOff ? 'opacity-40 grayscale' : ''}>❄️</span>
+              </Button>
+            )}
 
             {!isDoctorand && <HubSwitcher />}
 

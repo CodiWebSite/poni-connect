@@ -1,14 +1,10 @@
 import { useMemo } from 'react';
 import { isChristmasSeason } from '@/lib/christmasSeason';
 import { useAuth } from '@/hooks/useAuth';
+import { useFestiveDecor } from '@/hooks/useFestiveDecor';
 
 // Users who asked not to see falling snowflakes.
 const NO_SNOW_USERS = new Set(['543f1946-8668-4bcb-9022-17a47f151993']); // Ana-Loredana Negru
-// Users on slow computers: no animated decor layer at all (saves CPU/RAM).
-export const LITE_DECOR_USERS = new Set([
-  '4319ec19-d4bb-4d22-8194-2584dee9cb03', // Marius Gabriel Isache
-  'd36e9878-4f59-409a-b206-7a4d40831e6a', // Codrin Ioan Condrea
-]);
 
 const BALL_COLORS = ['hsl(var(--xmas-red))', 'hsl(var(--xmas-gold))', 'hsl(var(--xmas-red))', 'hsl(var(--xmas-green-light))'];
 
@@ -21,6 +17,7 @@ const HANGING = [
 const ChristmasDecor = () => {
   const active = isChristmasSeason();
   const { user } = useAuth();
+  const { decorOff } = useFestiveDecor();
   const hideSnow = !!user && NO_SNOW_USERS.has(user.id);
   const flakes = useMemo(
     () => Array.from({ length: 42 }, (_, i) => ({
@@ -28,7 +25,7 @@ const ChristmasDecor = () => {
     })),
     []
   );
-  if (!active || (!!user && LITE_DECOR_USERS.has(user.id))) return null;
+  if (!active || decorOff) return null;
   return (
     <div aria-hidden="true" className="xmas-layer pointer-events-none">
       <div className="xmas-garland">
