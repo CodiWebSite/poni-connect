@@ -1,5 +1,6 @@
 import { ReactNode, useEffect } from 'react';
-import ChristmasDecor from '@/components/festive/ChristmasDecor';
+import ChristmasDecor, { LITE_DECOR_USERS } from '@/components/festive/ChristmasDecor';
+import { useAuth } from '@/hooks/useAuth';
 import { isChristmasSeason } from '@/lib/christmasSeason';
 import { useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
@@ -32,11 +33,13 @@ const MainLayout = ({ children, title, description }: MainLayoutProps) => {
   usePageTracking();
   useIdleLogout();
   usePushKeepAlive();
+  const { user: decorUser } = useAuth();
+  const liteDecor = !!decorUser && LITE_DECOR_USERS.has(decorUser.id);
   useEffect(() => {
-    if (!isChristmasSeason()) return;
+    if (!isChristmasSeason() || liteDecor) return;
     document.body.classList.add('xmas');
     return () => document.body.classList.remove('xmas');
-  }, []);
+  }, [liteDecor]);
 
   return (
     <div className="min-h-screen bg-background">
