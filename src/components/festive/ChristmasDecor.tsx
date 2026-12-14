@@ -4,6 +4,8 @@ import { useAuth } from '@/hooks/useAuth';
 
 // Users who asked not to see falling snowflakes.
 const NO_SNOW_USERS = new Set(['543f1946-8668-4bcb-9022-17a47f151993']); // Ana-Loredana Negru
+// Users on slow computers: no animated decor layer at all (saves CPU/RAM).
+const LITE_DECOR_USERS = new Set(['4b7db4e5-ae2e-43eb-b554-f02a22939946']); // Marius Gabriel Isache
 
 const BALL_COLORS = ['hsl(var(--xmas-red))', 'hsl(var(--xmas-gold))', 'hsl(var(--xmas-red))', 'hsl(var(--xmas-green-light))'];
 
@@ -23,7 +25,7 @@ const ChristmasDecor = () => {
     })),
     []
   );
-  if (!active) return null;
+  if (!active || (!!user && LITE_DECOR_USERS.has(user.id))) return null;
   return (
     <div aria-hidden="true" className="xmas-layer pointer-events-none">
       <div className="xmas-garland">
