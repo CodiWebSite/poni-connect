@@ -295,6 +295,13 @@
       "when": 1796992930161,
       "tag": "0041_gate_presence_admin_department",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797229696054,
+      "tag": "0042_hr_leave_requests_period_filter",
+      "breakpoints": true
     }
   ]
 }

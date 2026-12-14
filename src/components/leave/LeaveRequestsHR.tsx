@@ -11,13 +11,22 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Search, Loader2, FileText, Filter, Trash2, UserCheck, FileSpreadsheet, CheckCircle, Bell, RefreshCw, Sparkles } from 'lucide-react';
+import { Download, Search, Loader2, FileText, Filter, Trash2, UserCheck, FileSpreadsheet, CheckCircle, Bell, RefreshCw, Sparkles, CalendarDays, X } from 'lucide-react';
 import ExcelJS from 'exceljs';
 import { format, parseISO } from 'date-fns';
 import { ro } from 'date-fns/locale';
 import { generateLeaveDocx } from '@/utils/generateLeaveDocx';
 import { getClientIP } from '@/utils/getClientIP';
 import { canActOnLeaveRequest } from '@/utils/leaveSelfApproval';
+import {
+  emptyPeriodFilter,
+  isPeriodFilterActive,
+  periodPreset,
+  requestMatchesPeriod,
+  PERIOD_PRESETS,
+  type LeavePeriodFilter,
+  type PeriodField,
+} from '@/utils/leavePeriodFilter';
 
 interface LeaveRequestRow {
   id: string;
@@ -85,6 +94,7 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [periodFilter, setPeriodFilter] = useState<LeavePeriodFilter>(emptyPeriodFilter);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [downloadDialog, setDownloadDialog] = useState<LeaveRequestRow | null>(null);
@@ -100,9 +110,17 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
   const [recalculating, setRecalculating] = useState(false);
   const [recalcDoneAt, setRecalcDoneAt] = useState<Date | null>(null);
 
+  // Filtrul de perioadă ajunge și pe server, ca să nu depindem de primele 1000 de cereri.
+  const [debouncedFilter, setDebouncedFilter] = useState<LeavePeriodFilter>(emptyPeriodFilter);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedFilter(periodFilter), 500);
+    return () => clearTimeout(t);
+  }, [periodFilter]);
+
   useEffect(() => {
     fetchAllRequests();
-  }, [refreshTrigger]);
+  }, [refreshTrigger, debouncedFilter]);
 
   const handleRecalculateSource = async () => {
     setRecalculating(true);
@@ -125,7 +143,11 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
 
     // Centralizarea HR folosește citirea optimizată din backend: verifică rolul HR o singură dată
     // și evită evaluarea tuturor politicilor RLS pe fiecare rând, care cauza timeout.
-    const { data, error } = await (supabase.rpc('get_hr_leave_requests' as any) as any) as { data: any[] | null; error: any };
+    const { data, error } = await (supabase.rpc('get_hr_leave_requests', {
+      p_from: debouncedFilter.from || null,
+      p_to: debouncedFilter.to || null,
+      p_field: debouncedFilter.field,
+    }) as any) as { data: any[] | null; error: any };
 
     if (error) {
       console.error('Error fetching leave requests:', error);
@@ -553,7 +575,8 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
       r.employee_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       r.request_number.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesPeriod = requestMatchesPeriod(r, periodFilter);
+    return matchesSearch && matchesStatus && matchesPeriod;
   });
 
   const handleExportExcel = async () => {
@@ -696,6 +719,67 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
               <SelectItem value="rejected">Respinse</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <Select
+            value={periodFilter.field}
+            onValueChange={(field) => setPeriodFilter((prev) => ({ ...prev, field: field as PeriodField }))}
+          >
+            <SelectTrigger className="w-[210px]">
+              <CalendarDays className="w-4 h-4 mr-2" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="leave">Perioada concediului</SelectItem>
+              <SelectItem value="submission">Data depunerii</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <div className="flex items-center gap-2">
+            <Label className="text-xs text-muted-foreground">De la</Label>
+            <Input
+              type="date"
+              value={periodFilter.from}
+              onChange={(e) => setPeriodFilter((prev) => ({ ...prev, from: e.target.value }))}
+              className="w-[165px]"
+            />
+            <Label className="text-xs text-muted-foreground">Până la</Label>
+            <Input
+              type="date"
+              value={periodFilter.to}
+              onChange={(e) => setPeriodFilter((prev) => ({ ...prev, to: e.target.value }))}
+              className="w-[165px]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1">
+            {PERIOD_PRESETS.map((preset) => (
+              <Button
+                key={preset.key}
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs"
+                onClick={() => setPeriodFilter((prev) => ({ ...periodPreset(preset.key), field: prev.field }))}
+              >
+                {preset.label}
+              </Button>
+            ))}
+          </div>
+
+          {isPeriodFilterActive(periodFilter) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-8 text-xs"
+              onClick={() => setPeriodFilter((prev) => ({ ...emptyPeriodFilter, field: prev.field }))}
+            >
+              <X className="w-3.5 h-3.5 mr-1" />
+              Șterge perioada
+            </Button>
+          )}
         </div>
 
         {filtered.length === 0 ? (
