@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ICMPP Kiosk</title>
+<link rel="stylesheet" href="/kiosk-christmas.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1628,14 +1629,16 @@ function ecoRenderBtn(){
   var day = now.getDate();
   var isSeason = month === 11 || (month === 0 && day <= 7) || (month === 10 && day >= 20);
   if (!isSeason) return;
-  document.body.className += ' christmas-season';
+  document.body.className += ' christmas-season kiosk-winter';
   var snow = document.getElementById('christmasSnow');
   var lights = document.getElementById('festiveLights');
   if (snow) {
-    for (var i = 0; i < 18; i++) {
+    for (var i = 0; i < 36; i++) {
       var flake = document.createElement('span');
-      var size = 3 + (i % 4);
-      flake.className = 'festive-snowflake';
+      var glyph = i % 4 === 0;
+      var size = glyph ? 18 + (i % 3) * 4 : 4 + (i % 5);
+      flake.className = 'festive-snowflake' + (glyph ? ' festive-snowflake-glyph' : '');
+      if (glyph) { flake.textContent = '❄'; flake.style.fontSize = size + 'px'; }
       flake.style.left = ((i * 37 + 11) % 100) + '%';
       flake.style.width = size + 'px';
       flake.style.height = size + 'px';

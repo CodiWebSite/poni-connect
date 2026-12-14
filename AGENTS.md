@@ -1,4 +1,5 @@
 # Project Architecture Rules
+- Both kiosk entry points use public/kiosk-christmas.css for scoped winter decoration; keep overlays noninteractive and animations disabled in standalone eco mode to protect TV playback and readability.
 - Delegated leave calendars use an auth-scoped read-only RPC with a Bucharest-date gate for delegations and an explicit reciprocal peer exception; peer departments resolve server-side from profiles and department assignments, with only approved absence fields and no extra approval or personal-data permissions. Navigation recognizes active delegates separately from designated approvers.
 
 - Cloud authentication emails retain the managed signature-verified handler; website links come from shared auth-email-config independently of scaffolded sender settings, and institutional operational SMTP remains separate, so sender-domain changes cannot misdirect users or interrupt HR notifications.

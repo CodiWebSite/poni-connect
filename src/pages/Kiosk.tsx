@@ -7,6 +7,7 @@ import KioskHeaderWeather from '@/components/kiosk/KioskHeaderWeather';
 import { appWorkerOwnsScope } from '@/utils/kioskServiceWorker';
 import { canStartKioskAudio, radioStreamCandidates } from '@/utils/kioskAudio';
 import { createWebRadio, isTizenTv, webRadioSupported } from '@/utils/kioskWebRadio';
+import { isChristmasSeason } from '@/lib/christmasSeason';
 
 // ── i18n helpers ───────────────────────────────────────
 const DAYS_RO = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'];
@@ -409,7 +410,17 @@ const Kiosk = () => {
   }
 
   return (
-    <div className="h-screen w-screen bg-slate-50 text-foreground flex flex-col overflow-hidden select-none">
+    <div className={`h-screen w-screen bg-slate-50 text-foreground flex flex-col overflow-hidden select-none${isChristmasSeason(now) ? ' kiosk-winter' : ''}`}>
+      <link rel="stylesheet" href="/kiosk-christmas.css" />
+      {isChristmasSeason(now) && (
+        <div className="christmas-snow" aria-hidden="true">
+          {Array.from({ length: 36 }, (_, idx) => {
+            const glyph = idx % 4 === 0;
+            const size = glyph ? 18 + (idx % 3) * 4 : 4 + (idx % 5);
+            return <span key={idx} className={`festive-snowflake${glyph ? ' festive-snowflake-glyph' : ''}`} style={{ left: `${(idx * 37 + 11) % 100}%`, width: size, height: size, fontSize: size, animationDuration: `${16 + (idx % 7) * 2}s`, animationDelay: `${-idx * 1.7}s` }}>{glyph ? '❄' : ''}</span>;
+          })}
+        </div>
+      )}
       {/* Hidden background music mount (YouTube IFrame or <audio> element) */}
       <div
         id="kiosk-bg-music"
