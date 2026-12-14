@@ -18,6 +18,7 @@ import { ro } from 'date-fns/locale';
 import { generateLeaveDocx } from '@/utils/generateLeaveDocx';
 import { getClientIP } from '@/utils/getClientIP';
 import { canActOnLeaveRequest } from '@/utils/leaveSelfApproval';
+import { fetchHrLeaveRequests } from '@/utils/fetchHrLeaveRequests';
 import {
   emptyPeriodFilter,
   isPeriodFilterActive,
@@ -143,14 +144,13 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
 
     // Centralizarea HR folosește citirea optimizată din backend: verifică rolul HR o singură dată
     // și evită evaluarea tuturor politicilor RLS pe fiecare rând, care cauza timeout.
-    const { data, error } = await (supabase.rpc('get_hr_leave_requests', {
-      p_from: debouncedFilter.from || null,
-      p_to: debouncedFilter.to || null,
-      p_field: debouncedFilter.field,
-    }) as any) as { data: any[] | null; error: any };
-
-    if (error) {
+    let data: Awaited<ReturnType<typeof fetchHrLeaveRequests>>;
+    try {
+      data = await fetchHrLeaveRequests(debouncedFilter);
+    } catch (error) {
       console.error('Error fetching leave requests:', error);
+      setRequests([]);
+      toast({ title: 'Eroare la încărcare', description: 'Lista completă nu a putut fi încărcată. Încercați din nou.', variant: 'destructive' });
       setLoading(false);
       return;
     }
@@ -740,6 +740,7 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
             <Label className="text-xs text-muted-foreground">De la</Label>
             <Input
               type="date"
+              aria-label="De la"
               value={periodFilter.from}
               onChange={(e) => setPeriodFilter((prev) => ({ ...prev, from: e.target.value }))}
               className="w-[165px]"
@@ -747,6 +748,7 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
             <Label className="text-xs text-muted-foreground">Până la</Label>
             <Input
               type="date"
+              aria-label="Până la"
               value={periodFilter.to}
               onChange={(e) => setPeriodFilter((prev) => ({ ...prev, to: e.target.value }))}
               className="w-[165px]"

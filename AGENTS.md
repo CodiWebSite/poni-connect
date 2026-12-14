@@ -26,4 +26,4 @@
 - Leave carryover consumption uses src/utils/leaveCarryoverAllocation.ts in every write path (employee form, HR add/edit, final approval): only open carryovers for the current year, oldest first, returned newest first, so multi-year reports stay consistent with the displayed balance.
 - After-hours presence: access via can_view_gate_presence (super_admin, gate_presence_access or profile department Serviciul Administrativ); records are per Bucharest day and close implicitly at midnight (no cron), with a trigger limiting gate staff to setting check-out.
 
-- HR leave centralization filters periods server-side through get_hr_leave_requests(p_from, p_to, p_field), so a date filter sees requests beyond the response row cap instead of only the newest ones.
+- HR leave centralization filters periods server-side through get_hr_leave_requests(p_from, p_to, p_field) and fetchHrLeaveRequests reads all pages ordered by created_at and id; filtered and unfiltered lists and exports must never stop at the Data API row cap or present partial results after a read error.

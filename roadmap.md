@@ -1,6 +1,7 @@
 # Roadmap intranet ICMPP
 
 ## În lucru
+- [x] Centralizare HR: toate cele 1216 cereri fără limita de 1000; filtrele decembrie, ianuarie și data depunerii verificate pe ecran în cont temporar; 12 teste trecute
 - [x] Reporturi multianuale 2027: HR (adăugare, editare), aprobare finală și liste de sold folosesc doar reporturile deschise, cel mai vechi întâi
 - [x] Excepție permanentă reciprocă în Calendar Concedii pentru Ciornei–Tabără, fără drepturi suplimentare de aprobare; verificată în ambele conturi pe calculator și telefon, accesul la date sensibile refuzat
 - [x] Calendar concedii pentru înlocuitorii activi: echipa proprie și echipele preluate, acces limitat la concedii aprobate; calculator, telefon și navigare între luni verificate în cont temporar; expirare/dezactivare și protecția datelor verificate, 7 teste locale și 9 verificări live trecute, date fictive eliminate
