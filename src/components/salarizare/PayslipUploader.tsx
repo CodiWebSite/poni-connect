@@ -14,6 +14,7 @@ import { ro } from 'date-fns/locale';
 import PayslipGuide from '@/components/salarizare/PayslipGuide';
 import PayslipToResolve from '@/components/salarizare/PayslipToResolve';
 import PayslipUploadStudio from '@/components/salarizare/PayslipUploadStudio';
+import { PayslipAssignmentCell, PayslipAssignmentDialog } from '@/components/salarizare/PayslipAssignment';
 
 const MONTH_NAMES_RO = [
   'Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie',
@@ -105,6 +106,7 @@ export default function PayslipUploader() {
   const [employees, setEmployees] = useState<Array<{ id: string; first_name: string; last_name: string }>>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState<string | null>(null);
+  const [assignmentSlipId, setAssignmentSlipId] = useState<string | null>(null);
 
   const previewSlip = async (payslip_id: string) => {
     setPreviewing(payslip_id);
@@ -227,8 +229,10 @@ export default function PayslipUploader() {
       if (error) throw new Error(await getFunctionErrorMessage(error, 'Eroare la asociere'));
       toast.success('Asociat. Re-procesați lotul pentru a cripta PDF-ul acestui angajat.');
       if (openBatch) await loadSlips(openBatch);
+      return true;
     } catch (e) {
       toast.error((e as Error).message);
+      return false;
     } finally {
       setBusy(null);
     }
@@ -695,26 +699,12 @@ export default function PayslipUploader() {
                           </Button>
                         </td>
                         <td className="p-2">
-                          {s.match_status === 'distributed' ? (
-                            <span className="text-xs text-muted-foreground">—</span>
-                          ) : (
-                            <Select
-                              value={s.employee_epd_id ?? ''}
-                              onValueChange={(v) => assign(s.id, v)}
-                              disabled={busy === s.id}
-                            >
-                              <SelectTrigger className="h-8 text-xs w-56">
-                                <SelectValue placeholder="Alege angajat…" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {employees.map(e => (
-                                  <SelectItem key={e.id} value={e.id}>
-                                    {e.last_name} {e.first_name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          )}
+                          <PayslipAssignmentCell
+                            slip={s}
+                            employee={employees.find(e => e.id === s.employee_epd_id)}
+                            busy={busy === s.id}
+                            onEdit={setAssignmentSlipId}
+                          />
                         </td>
                       </tr>
                     );
@@ -725,6 +715,14 @@ export default function PayslipUploader() {
           </CardContent>
         </Card>
       )}
+
+      <PayslipAssignmentDialog
+        slip={slips.find(s => s.id === assignmentSlipId) ?? null}
+        employees={employees}
+        busy={!!assignmentSlipId && busy === assignmentSlipId}
+        onAssign={assign}
+        onClose={() => setAssignmentSlipId(null)}
+      />
     </div>
   );
 }
