@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { SignaturePad } from '@/components/shared/SignaturePad';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Link } from 'react-router-dom';
 import { leaveBalanceGate } from '@/utils/leaveBalanceGate';
 import { Calendar as CalendarIcon, Loader2, Send, AlertTriangle, UserCheck } from 'lucide-react';
 import { format, eachDayOfInterval, parseISO, isWeekend, addDays } from 'date-fns';
@@ -650,14 +651,14 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
           <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
             <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
             <p>
-              <strong>Nu mai aveți zile de concediu disponibile.</strong> Nu puteți depune o cerere nouă, nici pentru {balanceYear + 1}: zilele din {balanceYear + 1} pot fi folosite doar după deschiderea anului, la 1 ianuarie.
+              <strong>Nu mai aveți zile de concediu disponibile.</strong> Nu puteți depune o cerere nouă, nici pentru {balanceYear + 1}: zilele din {balanceYear + 1} pot fi folosite doar după deschiderea anului, la 1 ianuarie. Dacă doriți totuși o cerere pentru {balanceYear + 1}, mergeți la Resurse Umane cu o cerere în format fizic. Modelul îl găsiți în <Link to="/formulare" className="font-semibold underline underline-offset-2">Formulare → Model cerere de concediu</Link>.
             </p>
           </div>
         )}
         {!balanceGate.blocked && balanceGate.exceeds && (
           <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
             <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-            <p>Ați selectat {workingDays} zile lucrătoare, dar aveți doar {availableDays} zile disponibile. Zilele din {balanceYear + 1} nu pot fi folosite în avans.</p>
+            <p>Ați selectat {workingDays} zile lucrătoare, dar aveți doar {availableDays} zile disponibile. Zilele din {balanceYear + 1} nu pot fi folosite în avans. Dacă doriți totuși o cerere pentru {balanceYear + 1}, mergeți la Resurse Umane cu o cerere în format fizic. Modelul îl găsiți în <Link to="/formulare" className="font-semibold underline underline-offset-2">Formulare → Model cerere de concediu</Link>.</p>
           </div>
         )}
 
