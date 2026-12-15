@@ -191,7 +191,7 @@ export async function createLeaveRequest(
   const workingDays = calculateWorkingDays(startDate, endDate);
   if (workingDays <= 0) return { error: "Perioada selectată nu conține zile lucrătoare." };
   if (workingDays > balance.totalAvailable) {
-    return { error: `Sold insuficient. Aveți ${balance.totalAvailable} zile disponibile, dar cererea necesită ${workingDays} zile.` };
+    return { error: `Sold insuficient. Aveți ${balance.totalAvailable} zile disponibile, dar cererea necesită ${workingDays} zile. Pentru o cerere pe anul următor, mergeți la Resurse Umane cu o cerere în format fizic; modelul este în intranet, la Formulare → Model cerere de concediu (https://intranet.icmpp.ro/formulare).` };
   }
 
   const overlaps = await checkLeaveOverlaps(supabase, userId, startDate, endDate);
@@ -252,7 +252,7 @@ export async function createLeaveRequest(
       return { error: "Cerere duplicat — există deja o cerere pentru această perioadă." };
     }
     if (insertError.message?.includes("Sold de concediu insuficient")) {
-      return { error: "Sold insuficient: nu aveți destule zile disponibile (zilele din cererile în așteptare sunt deja rezervate). Zilele anului următor pot fi folosite doar după deschiderea lui." };
+      return { error: "Sold insuficient: nu aveți destule zile disponibile (zilele din cererile în așteptare sunt deja rezervate). Zilele anului următor pot fi folosite doar după deschiderea lui. Pentru o cerere pe anul următor, mergeți la Resurse Umane cu o cerere în format fizic; modelul este în intranet, la Formulare → Model cerere de concediu (https://intranet.icmpp.ro/formulare)." };
     }
     if (insertError.message?.includes("Înlocuitorul selectat")) {
       return { error: "Înlocuitorul are un concediu aprobat sau în așteptare în această perioadă. Alegeți alt coleg." };

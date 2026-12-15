@@ -328,7 +328,7 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
     }
 
     if (workingDays > availableDays) {
-      toast({ title: 'Sold insuficient', description: `Nu aveți suficiente zile disponibile (${availableDays} zile). Zilele din ${balanceYear + 1} pot fi folosite doar după deschiderea anului.`, variant: 'destructive' });
+      toast({ title: 'Sold insuficient', description: `Nu aveți suficiente zile disponibile (${availableDays} zile). Zilele din ${balanceYear + 1} pot fi folosite doar după deschiderea anului. Pentru o cerere pe ${balanceYear + 1}, mergeți la Resurse Umane cu o cerere în format fizic (modelul este în Formulare → Model cerere de concediu).`, variant: 'destructive' });
       return;
     }
 
@@ -426,7 +426,7 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
       toast({
         title: isNoBalance ? 'Sold insuficient' : isDuplicate ? 'Cerere duplicat' : isReplacementConflict ? 'Înlocuitor indisponibil' : 'Eroare',
         description: isNoBalance
-          ? `Nu aveți suficiente zile disponibile. Zilele din ${balanceYear + 1} pot fi folosite doar după deschiderea anului.`
+          ? `Nu aveți suficiente zile disponibile. Zilele din ${balanceYear + 1} pot fi folosite doar după deschiderea anului. Pentru o cerere pe ${balanceYear + 1}, mergeți la Resurse Umane cu o cerere în format fizic (modelul este în Formulare → Model cerere de concediu).`
           : isDuplicate
           ? 'Există deja o cerere activă pentru aceeași perioadă. Nu se poate trimite din nou.'
           : isReplacementConflict
