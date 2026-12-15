@@ -19,6 +19,7 @@ import { generateLeaveDocx } from '@/utils/generateLeaveDocx';
 import { getClientIP } from '@/utils/getClientIP';
 import { canActOnLeaveRequest } from '@/utils/leaveSelfApproval';
 import { fetchHrLeaveRequests } from '@/utils/fetchHrLeaveRequests';
+import { leaveBalanceGate } from '@/utils/leaveBalanceGate';
 import {
   emptyPeriodFilter,
   isPeriodFilterActive,
@@ -466,6 +467,32 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
       return;
     }
     setProcessing(srusApproveDialog.id);
+
+    // Barieră: validarea finală nu poate consuma zile dintr-un an încă nedeschis.
+    if (srusApproveDialog.epd_id) {
+      const balanceYear = new Date().getFullYear();
+      const [{ data: epdBal }, { data: openCarry }, { data: bonusRows }] = await Promise.all([
+        supabase.from('employee_personal_data').select('total_leave_days, used_leave_days').eq('id', srusApproveDialog.epd_id).maybeSingle(),
+        supabase.from('leave_carryover').select('remaining_days').eq('employee_personal_data_id', srusApproveDialog.epd_id).eq('to_year', balanceYear).is('closed_at', null),
+        supabase.from('leave_bonus').select('bonus_days').eq('employee_personal_data_id', srusApproveDialog.epd_id).eq('year', balanceYear),
+      ]);
+      if (epdBal) {
+        const open = Math.max(0, (epdBal.total_leave_days || 0) - (epdBal.used_leave_days || 0))
+          + (openCarry || []).reduce((sum, c) => sum + Math.max(0, c.remaining_days || 0), 0)
+          + (bonusRows || []).reduce((sum, b) => sum + (b.bonus_days || 0), 0);
+        const gate = leaveBalanceGate({ available: open, reserved: 0, requested: srusApproveDialog.working_days });
+        if (gate.exceeds) {
+          toast({
+            title: 'Sold insuficient',
+            description: `${srusApproveDialog.employee_name} are doar ${gate.free} zile disponibile, iar cererea are ${srusApproveDialog.working_days}. Zilele din ${balanceYear + 1} nu pot fi folosite înainte de deschiderea anului.`,
+            variant: 'destructive',
+          });
+          setProcessing(null);
+          return;
+        }
+      }
+    }
+
     setFetchingIP(true);
     const now = new Date().toISOString();
     const ip = await getClientIP();
@@ -529,7 +556,9 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
 
   const deductLeaveDays = async (request: LeaveRequestRow) => {
     if (!request.epd_id) return;
-    const currentYear = Number(request.year) || (request.start_date ? new Date(request.start_date).getFullYear() : new Date().getFullYear());
+    const requestYear = Number(request.year) || (request.start_date ? new Date(request.start_date).getFullYear() : new Date().getFullYear());
+    // O cerere pentru anul viitor se scade din soldurile deschise acum, întâi din reportul cel mai vechi.
+    const currentYear = Math.min(requestYear, new Date().getFullYear());
     let daysToDeduct = request.working_days;
 
     const { data: carryovers } = await supabase
@@ -537,7 +566,9 @@ export function LeaveRequestsHR({ refreshTrigger }: LeaveRequestsHRProps) {
       .select('id, remaining_days, used_days')
       .eq('employee_personal_data_id', request.epd_id)
       .eq('to_year', currentYear)
-      .gt('remaining_days', 0);
+      .is('closed_at', null)
+      .gt('remaining_days', 0)
+      .order('from_year', { ascending: true });
 
     if (carryovers && carryovers.length > 0) {
       for (const carry of carryovers) {

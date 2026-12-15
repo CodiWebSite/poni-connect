@@ -251,6 +251,9 @@ export async function createLeaveRequest(
     if (insertError.code === "23505") {
       return { error: "Cerere duplicat — există deja o cerere pentru această perioadă." };
     }
+    if (insertError.message?.includes("Sold de concediu insuficient")) {
+      return { error: "Sold insuficient: nu aveți destule zile disponibile (zilele din cererile în așteptare sunt deja rezervate). Zilele anului următor pot fi folosite doar după deschiderea lui." };
+    }
     if (insertError.message?.includes("Înlocuitorul selectat")) {
       return { error: "Înlocuitorul are un concediu aprobat sau în așteptare în această perioadă. Alegeți alt coleg." };
     }

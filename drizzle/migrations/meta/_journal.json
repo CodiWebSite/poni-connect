@@ -302,6 +302,13 @@
       "when": 1797229696054,
       "tag": "0042_hr_leave_requests_period_filter",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797323854281,
+      "tag": "0043_leave_balance_gate_on_request",
+      "breakpoints": true
     }
   ]
 }

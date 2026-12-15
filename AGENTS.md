@@ -28,3 +28,4 @@
 - After-hours presence: access via can_view_gate_presence (super_admin, gate_presence_access or profile department Serviciul Administrativ); records are per Bucharest day and close implicitly at midnight (no cron), with a trigger limiting gate staff to setting check-out.
 
 - HR leave centralization filters periods server-side through get_hr_leave_requests(p_from, p_to, p_field) and fetchHrLeaveRequests reads all pages ordered by created_at and id; filtered and unfiltered lists and exports must never stop at the Data API row cap or present partial results after a read error.
+- Leave requests can only use balances open now (current year, open carryovers, bonus) minus days reserved by pending requests; the enforce_leave_balance_on_request insert trigger, src/utils/leaveBalanceGate.ts and the HR final-validation check share this rule, so an unopened year can never be consumed in advance. The live final deduction is deductLeaveDays in LeaveRequestsHR.

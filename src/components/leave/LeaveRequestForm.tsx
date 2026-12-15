@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { SignaturePad } from '@/components/shared/SignaturePad';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { leaveBalanceGate } from '@/utils/leaveBalanceGate';
 import { Calendar as CalendarIcon, Loader2, Send, AlertTriangle, UserCheck } from 'lucide-react';
 import { format, eachDayOfInterval, parseISO, isWeekend, addDays } from 'date-fns';
 
@@ -60,6 +61,7 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
   const [carryoverDays, setCarryoverDays] = useState(0);
   const [carryoverLabel, setCarryoverLabel] = useState(String(new Date().getFullYear() - 1));
   const [bonusDays, setBonusDays] = useState(0);
+  const [reservedDays, setReservedDays] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
@@ -236,6 +238,15 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
       const yrs = [...new Set((carryovers || []).filter(c => c.remaining_days > 0).map(c => c.from_year))].sort();
       setCarryoverLabel(yrs.length ? yrs.join(', ') : String(currentYear - 1));
       setBonusDays((bonuses || []).reduce((s, b) => s + b.bonus_days, 0));
+
+      // Zilele din cererile care așteaptă aprobarea sunt deja rezervate
+      const { data: pendingOwn } = await supabase
+        .from('leave_requests')
+        .select('working_days')
+        .eq('epd_id', pd.id)
+        .eq('is_demo', false)
+        .in('status', ['pending_director', 'pending_department_head', 'pending_srus'] as any);
+      setReservedDays((pendingOwn || []).reduce((s, r) => s + (r.working_days || 0), 0));
     }
 
     setLoading(false);
@@ -285,7 +296,9 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
   // Soldurile afișate sunt cele ale anului în curs, indiferent de anul cererii
   const balanceYear = new Date().getFullYear();
   const currentYearBalance = Math.max(0, (employeeData?.total_leave_days ?? 0) - (employeeData?.used_leave_days ?? 0));
-  const availableDays = currentYearBalance + carryoverDays + bonusDays;
+  const totalOpenDays = currentYearBalance + carryoverDays + bonusDays;
+  const balanceGate = leaveBalanceGate({ available: totalOpenDays, reserved: isDemo ? 0 : reservedDays, requested: workingDays });
+  const availableDays = balanceGate.free;
 
   // Calculate how days would be deducted: 2025 carryover first, then 2026
   const deductionBreakdown = (() => {
@@ -314,7 +327,7 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
     }
 
     if (workingDays > availableDays) {
-      toast({ title: 'Eroare', description: `Nu aveți suficiente zile disponibile (${availableDays} zile).`, variant: 'destructive' });
+      toast({ title: 'Sold insuficient', description: `Nu aveți suficiente zile disponibile (${availableDays} zile). Zilele din ${balanceYear + 1} pot fi folosite doar după deschiderea anului.`, variant: 'destructive' });
       return;
     }
 
@@ -408,9 +421,12 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
       console.error('Error creating leave request:', error);
       const isDuplicate = error.code === '23505' || error.code === '23P01';
       const isReplacementConflict = error.message?.includes('Înlocuitorul selectat');
+      const isNoBalance = error.message?.includes('Sold de concediu insuficient');
       toast({
-        title: isDuplicate ? 'Cerere duplicat' : isReplacementConflict ? 'Înlocuitor indisponibil' : 'Eroare',
-        description: isDuplicate
+        title: isNoBalance ? 'Sold insuficient' : isDuplicate ? 'Cerere duplicat' : isReplacementConflict ? 'Înlocuitor indisponibil' : 'Eroare',
+        description: isNoBalance
+          ? `Nu aveți suficiente zile disponibile. Zilele din ${balanceYear + 1} pot fi folosite doar după deschiderea anului.`
+          : isDuplicate
           ? 'Există deja o cerere activă pentru aceeași perioadă. Nu se poate trimite din nou.'
           : isReplacementConflict
             ? 'Colegul are un concediu aprobat sau în așteptare în această perioadă. Selectați alt înlocuitor.'
@@ -620,6 +636,7 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
               <p>• {employeeData.total_leave_days} cuvenite {balanceYear} − {employeeData.used_leave_days} utilizate = <strong>{currentYearBalance}</strong></p>
               {carryoverDays > 0 && <p>• {carryoverDays} zile report {carryoverLabel}</p>}
               {bonusDays > 0 && <p>• {bonusDays} zile Sold+ (suplimentar)</p>}
+              {!isDemo && reservedDays > 0 && <p>• − {reservedDays} zile în cereri care așteaptă aprobarea</p>}
             </div>
             {carryoverDays > 0 && (
               <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
@@ -628,6 +645,21 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
             )}
           </div>
         </div>
+
+        {balanceGate.blocked && (
+          <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+            <p>
+              <strong>Nu mai aveți zile de concediu disponibile.</strong> Nu puteți depune o cerere nouă, nici pentru {balanceYear + 1}: zilele din {balanceYear + 1} pot fi folosite doar după deschiderea anului, la 1 ianuarie.
+            </p>
+          </div>
+        )}
+        {!balanceGate.blocked && balanceGate.exceeds && (
+          <div role="alert" className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+            <p>Ați selectat {workingDays} zile lucrătoare, dar aveți doar {availableDays} zile disponibile. Zilele din {balanceYear + 1} nu pot fi folosite în avans.</p>
+          </div>
+        )}
 
         {/* Period selection */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -825,7 +857,7 @@ export function LeaveRequestForm({ onSubmitted }: LeaveRequestFormProps) {
         <div className="flex justify-end">
           <Button
             onClick={handleSubmit}
-            disabled={submitting || checkingReplacement || replacementConflicts.length > 0 || !signature || !startDate || !endDate || workingDays <= 0 || travelConflicts.length > 0}
+            disabled={submitting || checkingReplacement || replacementConflicts.length > 0 || !signature || !startDate || !endDate || workingDays <= 0 || travelConflicts.length > 0 || balanceGate.blocked || balanceGate.exceeds}
             className="gap-2"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
